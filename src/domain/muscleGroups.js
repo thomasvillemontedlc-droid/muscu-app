@@ -246,6 +246,20 @@ export const EXERCISE_MUSCLES = {
   'souleve-de-terre-roumain-a-la-barre-guidee-smith-machine': { name: 'Soulevé de terre roumain à la barre guidée (Smith machine)', primary: ['ischio-jambiers'], secondary: ['fessiers', 'lombaires'] },
   'rowing-a-la-barre-guidee-smith-machine': { name: 'Rowing à la barre guidée (Smith machine)', primary: ['dorsaux'], secondary: ['biceps', 'trapezes'] },
 
+  // Machines guidées courantes en salle, absentes jusque-là.
+  'developpe-couche-a-la-machine-chest-press': { name: 'Développé couché à la machine (chest press)', primary: ['pectoraux'], secondary: ['triceps', 'deltoides'] },
+  'developpe-incline-a-la-machine': { name: 'Développé incliné à la machine', primary: ['pectoraux'], secondary: ['deltoides', 'triceps'] },
+  'tirage-vertical-a-la-machine': { name: 'Tirage vertical à la machine', primary: ['dorsaux'], secondary: ['biceps', 'trapezes'] },
+  'rowing-haut-a-la-machine-high-row': { name: 'Rowing haut à la machine (high row)', primary: ['dorsaux'], secondary: ['trapezes', 'biceps'] },
+  'pull-over-a-la-machine': { name: 'Pull-over à la machine', primary: ['dorsaux'], secondary: ['pectoraux', 'triceps'] },
+  'tractions-assistees-a-la-machine': { name: 'Tractions assistées à la machine', primary: ['dorsaux'], secondary: ['biceps', 'trapezes'] },
+  'dips-assistes-a-la-machine': { name: 'Dips assistés à la machine', primary: ['pectoraux', 'triceps'], secondary: ['deltoides'] },
+  'elevations-laterales-a-la-machine': { name: 'Élévations latérales à la machine', primary: ['deltoides'], secondary: ['trapezes'] },
+  'extension-triceps-a-la-machine': { name: 'Extension triceps à la machine', primary: ['triceps'], secondary: [] },
+  'kickback-fessier-a-la-machine': { name: 'Kickback fessier à la machine', primary: ['fessiers'], secondary: ['ischio-jambiers'] },
+  'hip-thrust-a-la-machine': { name: 'Hip thrust à la machine', primary: ['fessiers'], secondary: ['ischio-jambiers'] },
+  'rotation-du-buste-a-la-machine': { name: 'Rotation du buste à la machine', primary: ['obliques'], secondary: ['abdos-profonds'] },
+
   // Exercices polyarticulaires (noms génériques, distincts des variantes ci-dessus)
   'souleve-de-terre': {
     name: 'Soulevé de terre',
@@ -355,6 +369,66 @@ const EXERCISE_ALIASES = {
   'smith-rowing': 'rowing-a-la-barre-guidee-smith-machine',
 }
 
+// Autres noms d'un même exercice (anglais de salle, raccourcis courants),
+// pour la RECHERCHE (on tape "reverse fly", on trouve "Reverse pec deck")
+// et pour reconnaître les muscles d'un exercice saisi sous l'un de ces noms.
+const EXERCISE_SYNONYMS = {
+  'reverse-pec-deck': ['reverse fly', 'rear delt fly', 'oiseau à la machine', 'pec deck inversé', 'butterfly inversé'],
+  'pec-deck-butterfly': ['pec deck', 'butterfly', 'chest fly', 'écarté à la machine', 'fly machine'],
+  'developpe-couche-a-la-machine-chest-press': ['chest press', 'développé machine'],
+  'developpe-a-la-machine-convergente': ['converging chest press', 'chest press convergente'],
+  'developpe-incline-a-la-machine': ['incline chest press', 'incline press machine'],
+  'developpe-couche-barre': ['bench press', 'bench'],
+  'developpe-militaire-barre-debout': ['overhead press', 'military press', 'ohp'],
+  'developpe-epaules-a-la-machine': ['shoulder press', 'développé militaire machine'],
+  'elevations-laterales-halteres': ['lateral raise'],
+  'elevations-laterales-a-la-machine': ['lateral raise machine'],
+  'ecarte-a-la-poulie-vis-a-vis': ['cable crossover', 'cable fly', 'croisé poulie'],
+  'oiseau-a-la-poulie-vis-a-vis': ['cable reverse fly', 'rear delt cable'],
+  'tirage-vertical-poulie-haute-pronation': ['lat pulldown', 'tirage poitrine'],
+  'tirage-vertical-a-la-machine': ['lat pulldown machine', 'pulldown machine'],
+  'tirage-horizontal-poulie-basse': ['seated row', 'cable row', 'rowing poulie', 'low row'],
+  'rowing-a-la-machine-assis': ['seated row machine', 'row machine'],
+  'rowing-haut-a-la-machine-high-row': ['high row'],
+  'rowing-barre-buste-penche': ['barbell row', 'bent over row'],
+  'rowing-haltere-unilateral': ['dumbbell row', 'one arm row'],
+  'pull-over-a-la-machine': ['pullover machine'],
+  tractions: ['pull up', 'chin up'],
+  'tractions-assistees-a-la-machine': ['assisted pull up', 'tractions assistées'],
+  'dips-assistes-a-la-machine': ['assisted dips'],
+  'extension-triceps-a-la-poulie-haute-barre': ['triceps pushdown', 'pushdown'],
+  'extension-triceps-a-la-poulie-haute-corde': ['rope pushdown', 'triceps corde'],
+  'extension-triceps-a-la-machine': ['triceps machine', 'triceps extension machine'],
+  'curl-barre-droite': ['biceps curl', 'bicep curl'],
+  'curl-a-la-machine': ['biceps machine', 'preacher curl machine'],
+  'presse-a-cuisses': ['leg press'],
+  'leg-extension': ['extension quadriceps'],
+  'leg-curl-allonge': ['lying leg curl'],
+  'leg-curl-assis': ['seated leg curl'],
+  'squat-barre': ['back squat'],
+  'fentes-avant': ['lunge', 'lunges'],
+  'fentes-bulgares': ['bulgarian split squat'],
+  'souleve-de-terre': ['deadlift'],
+  'souleve-de-terre-roumain': ['rdl', 'romanian deadlift'],
+  'hip-thrust-barre': ['barbell hip thrust'],
+  'hip-thrust-a-la-machine': ['glute drive', 'hip thrust machine'],
+  'kickback-fessier-a-la-machine': ['glute kickback', 'glute machine'],
+  'extension-mollets-debout-a-la-machine': ['calf raise', 'mollets machine'],
+  'extension-mollets-assis': ['seated calf raise'],
+  'machine-adducteurs-serrer': ['adductor', 'adducteurs'],
+  'machine-abducteurs-ecarter': ['abductor', 'abducteurs'],
+  'crunch-a-la-machine': ['ab crunch machine', 'abdominal machine'],
+  'rotation-du-buste-a-la-machine': ['torso rotation', 'rotary torso'],
+  'extension-lombaire-a-la-machine': ['back extension', 'lower back machine'],
+  'gainage-planche': ['plank'],
+  'shrugs-halteres': ['shrug', 'shrugs'],
+}
+
+// Nom slugifié de chaque synonyme -> clé canonique.
+const SYNONYM_KEYS = Object.fromEntries(
+  Object.entries(EXERCISE_SYNONYMS).flatMap(([key, names]) => names.map((name) => [slugify(name), key])),
+)
+
 const EMPTY_MUSCLES = { primary: [], secondary: [] }
 
 // Clé canonique (dans EXERCISE_MUSCLES) correspondant à un nom d'exercice,
@@ -374,6 +448,7 @@ function resolveSlug(slug) {
   if (!slug) return null
   if (EXERCISE_MUSCLES[slug]) return slug
   if (EXERCISE_ALIASES[slug]) return EXERCISE_ALIASES[slug]
+  if (SYNONYM_KEYS[slug]) return SYNONYM_KEYS[slug]
   // Au moins deux mots : un mot seul ("Pull") est trop vague pour deviner.
   if (!slug.includes('-')) return null
   return CANONICAL_KEYS.find((key) => key.startsWith(`${slug}-`)) ?? null
@@ -478,4 +553,27 @@ export function getExercisesForMuscle(muscleId, userExercises = [], limit = 4) {
     isPrimary: e.primary.includes(muscleId),
     isInLibrary: userKeys.has(key),
   }))
+}
+
+// Texte de recherche d'un exercice (voir components/ExercisePicker.jsx) : son
+// nom, plus les synonymes et alias de l'exercice canonique auquel il
+// correspond, le tout sans accents. Une recherche "reverse fly" trouve donc
+// "Reverse pec deck", et "ecarte" trouve "Écarté".
+export function getExerciseSearchText(exerciseName) {
+  const key = resolveExerciseKey(exerciseName)
+  const parts = [slugify(exerciseName ?? '')]
+  if (key) {
+    parts.push(key, ...(EXERCISE_SYNONYMS[key] ?? []).map(slugify))
+    for (const [alias, target] of Object.entries(EXERCISE_ALIASES)) if (target === key) parts.push(alias)
+  }
+  return parts.join(' ')
+}
+
+// Vrai si tous les mots de la recherche se retrouvent dans le texte de
+// recherche de l'exercice, dans n'importe quel ordre.
+export function matchesExerciseSearch(exerciseName, query) {
+  const words = slugify(query ?? '').split('-').filter(Boolean)
+  if (words.length === 0) return true
+  const text = getExerciseSearchText(exerciseName)
+  return words.every((word) => text.includes(word))
 }

@@ -113,6 +113,13 @@ function migrate(data) {
     migrated = stripRealSuffix(migrated)
   }
 
+  // v9 -> v10 : machines guidées ajoutées au catalogue (chest press, tirage
+  // vertical machine, élévations latérales machine...). Seules les entrées
+  // manquantes sont ajoutées.
+  if (previousVersion < 10) {
+    migrated = { ...migrated, exercises: seedDefaultExercises(migrated.exercises) }
+  }
+
   return migrated
 }
 

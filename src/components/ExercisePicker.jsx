@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { getExerciseMuscles, getMuscleLabel, MUSCLE_GROUPS } from '../domain/muscleGroups.js'
+import { getExerciseMuscles, getMuscleLabel, matchesExerciseSearch, MUSCLE_GROUPS } from '../domain/muscleGroups.js'
 import { ExerciseImageOverlay } from './ExerciseImageOverlay.jsx'
 import { ExerciseThumbnail } from './ExerciseThumbnail.jsx'
 import { BigButton } from './BigButton.jsx'
@@ -54,8 +54,10 @@ export function ExercisePicker({ exercises, suggestedIds = [], onAdd }) {
       })
   }
 
-  const query = value.trim().toLowerCase()
-  const filtered = query ? ordered.filter((e) => e.name.toLowerCase().includes(query)) : ordered
+  // Recherche sans accents, par mots, et par synonymes (noms anglais de
+  // salle...) : voir domain/muscleGroups.js#matchesExerciseSearch.
+  const query = value.trim()
+  const filtered = query ? ordered.filter((e) => matchesExerciseSearch(e.name, query)) : ordered
 
   return (
     <div className="exercise-picker">

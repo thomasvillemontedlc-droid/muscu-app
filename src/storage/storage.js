@@ -126,6 +126,11 @@ function migrate(data) {
     migrated = { ...migrated, exercises: seedDefaultExercises(migrated.exercises) }
   }
 
+  // v11 -> v12 : "Ma salle" (domain/gym.js), aucune salle au départ.
+  if (previousVersion < 12) {
+    migrated = { ...migrated, gyms: migrated.gyms ?? [], activeGymId: migrated.activeGymId ?? null }
+  }
+
   return migrated
 }
 

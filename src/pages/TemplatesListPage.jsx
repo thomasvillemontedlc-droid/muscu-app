@@ -16,6 +16,7 @@ import { TourStep } from '../components/TourStep.jsx'
 import { TemplateBulkEditSheet } from '../components/TemplateBulkEditSheet.jsx'
 import { BackupReminder } from '../components/BackupReminder.jsx'
 import { getSetProgress } from '../domain/sessionSummary.js'
+import { getActiveGym } from '../domain/gym.js'
 
 export function TemplatesListPage() {
   const { data, setData } = useAppDataContext()
@@ -86,7 +87,7 @@ export function TemplatesListPage() {
   // défaut (voir domain/templateModels.js) : la séance type qui en résulte
   // est ensuite identique à une créée à la main, modifiable et renommable.
   function handleCreateFromModel(model) {
-    const { template, templates, exercises } = createTemplateFromModel(data.templates, data.exercises, model)
+    const { template, templates, exercises } = createTemplateFromModel(data.templates, data.exercises, model, getActiveGym(data))
     setData({ ...data, templates, exercises })
     navigate(`/templates/${template.id}`)
   }
@@ -218,6 +219,9 @@ export function TemplatesListPage() {
           Programme hebdomadaire →
         </Link>
       )}
+      <Link to="/gym" className="back-link home-link">
+        {getActiveGym(data) ? `Ma salle : ${getActiveGym(data).name} →` : 'Ma salle : indiquer mon matériel →'}
+      </Link>
 
       <details id="tip-home-create" className="template-create-toggle" ref={createPanelRef}>
         <summary>Créer une nouvelle séance</summary>

@@ -43,9 +43,11 @@ import { SetRow, SetRowHeader } from '../../components/SetRow.jsx'
 import { ExerciseSettings } from '../../components/WeightField.jsx'
 import { StepperField } from '../../components/StepperField.jsx'
 import { BigButton } from '../../components/BigButton.jsx'
+import { getActiveGym, isExerciseAvailable } from '../../domain/gym.js'
 
 export function PrepView({ session, data, setData }) {
   const location = useLocation()
+  const gym = getActiveGym(data)
   // "Commencer" depuis l'accueil lance directement l'échauffement (puis la
   // séance) : cet écran de préparation ne sert qu'à "Ajuster avant de
   // commencer".
@@ -339,7 +341,12 @@ export function PrepView({ session, data, setData }) {
                     onClick={() => setExpandedId(entry.exerciseId)}
                     aria-expanded="false"
                   >
-                    <span className="prep-exercise__name">{entry.exerciseName}</span>
+                    <span className="prep-exercise__name">
+                      {entry.exerciseName}
+                      {!isExerciseAvailable(entry.exerciseName, gym) && (
+                        <span className="gym-missing-tag">pas dans ta salle</span>
+                      )}
+                    </span>
                     <span className="prep-exercise__summary">
                       {formatPlannedSetsSummary(entry.sets, entry.exerciseName)}
                     </span>

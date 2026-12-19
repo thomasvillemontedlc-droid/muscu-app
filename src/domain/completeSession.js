@@ -1,5 +1,6 @@
 import { getExerciseMuscles, getExercisesForMuscle, resolveExerciseCanonicalKey } from './muscleGroups.js'
 import { getMostNeglectedMuscles } from './recovery.js'
+import { isExerciseAvailable } from './gym.js'
 
 // Petits muscles d'accessoire, déjà sollicités en secondaire par les
 // tirages et les curls : jamais proposés seuls, sinon "jamais travaillé"
@@ -24,7 +25,9 @@ export function isLastRemainingExercise(session) {
 // déjà présents dans les séances types (matériel connu).
 // Renvoie {muscleId, label, status, daysSince, exerciseName} ou null si
 // aucun muscle ne correspond.
-export function suggestExerciseToComplete(session, sessions, templates, exercises, now = new Date()) {
+// `gym` (optionnel, domain/gym.js) : seulement un exercice faisable dans la
+// salle choisie.
+export function suggestExerciseToComplete(session, sessions, templates, exercises, now = new Date(), gym = null) {
   const sessionMuscles = new Set()
   for (const entry of session.entries) {
     const { primary, secondary } = getExerciseMuscles(entry.exerciseName)
@@ -40,7 +43,7 @@ export function suggestExerciseToComplete(session, sessions, templates, exercise
     if (ACCESSORY_MUSCLES.has(muscle.muscleId)) continue
     if (muscle.status === 'recovering' || sessionMuscles.has(muscle.muscleId)) continue
     const candidate = getExercisesForMuscle(muscle.muscleId, templateExercises, Infinity).find(
-      (e) => !inSessionNames.has(e.name),
+      (e) => !inSessionNames.has(e.name) && isExerciseAvailable(e.name, gym),
     )
     if (!candidate) continue
     // Exercice déjà dans une séance type : son nom à lui (ex. "Gainage"),

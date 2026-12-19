@@ -3,6 +3,7 @@ import { useAppDataContext } from '../hooks/AppDataContext.jsx'
 import { addTemplateToProgram } from '../domain/program.js'
 import { createTemplate } from '../domain/templates.js'
 import { createTemplateFromModel } from '../domain/templateModels.js'
+import { getActiveGym } from '../domain/gym.js'
 import { BigButton } from './BigButton.jsx'
 
 // Crée (ou retrouve) la séance désignée par `source` et renvoie son id, en
@@ -12,13 +13,13 @@ import { BigButton } from './BigButton.jsx'
 // nouvelle séance" depuis Mes séances) ; {kind:'model', model} crée une
 // séance depuis un modèle prédéfini (domain/templateModels.js), avec ses
 // séries/répétitions par défaut.
-function buildFromSource(source, templates, exercises) {
+function buildFromSource(source, templates, exercises, gym) {
   if (source.kind === 'existing') return { templateId: source.templateId, templates, exercises }
   if (source.kind === 'new') {
     const result = createTemplate(templates, source.name)
     return { templateId: result.template.id, templates: result.templates, exercises }
   }
-  const result = createTemplateFromModel(templates, exercises, source.model)
+  const result = createTemplateFromModel(templates, exercises, source.model, gym)
   return { templateId: result.template.id, templates: result.templates, exercises: result.exercises }
 }
 
@@ -113,13 +114,13 @@ export function ProgramComposer({ targetCount, proposedItems, programIndex, onCo
 
     const checkedProposed = proposedItems.filter((item) => checkedKeys.has(item.key))
     for (const item of checkedProposed) {
-      const result = buildFromSource(item.source, templates, exercises)
+      const result = buildFromSource(item.source, templates, exercises, getActiveGym(data))
       templates = result.templates
       exercises = result.exercises
       program = addTemplateToProgram(program, result.templateId)
     }
     for (const entry of freeEntries) {
-      const result = buildFromSource(entry.source, templates, exercises)
+      const result = buildFromSource(entry.source, templates, exercises, getActiveGym(data))
       templates = result.templates
       exercises = result.exercises
       program = addTemplateToProgram(program, result.templateId)

@@ -1,5 +1,6 @@
 import { createId } from '../storage/ids.js'
 import { getOrCreateExercise } from './exercises.js'
+import { findAvailableSubstitute, isExerciseAvailable } from './gym.js'
 
 // Modèles fournis par l'utilisateur (modeles-seances.md). "sets"/"reps" ne
 // sont utilisés qu'au tout premier remplissage (voir createTemplateFromModel
@@ -393,13 +394,26 @@ export const FREQUENCY_STRUCTURE_KEYS = {
 // startSessionFromTemplate — tant qu'aucune vraie séance n'a encore été
 // faite avec lui. La séance type qui en résulte est ensuite normale :
 // modifiable, renommable, sans aucune trace de son origine.
-export function createTemplateFromModel(templates, exercises, model) {
+// `gym` (optionnel, domain/gym.js) : un exercice du modèle impossible dans
+// la salle choisie est remplacé par le plus proche faisable (mêmes muscles),
+// gardé tel quel s'il n'y en a aucun.
+export function createTemplateFromModel(templates, exercises, model, gym = null) {
   let currentExercises = exercises
   const exerciseIds = []
   const defaultSets = {}
+  const usedNames = model.exercises.map((spec) => spec.name)
 
   for (const spec of model.exercises) {
-    const { exercise, exercises: updated } = getOrCreateExercise(currentExercises, spec.name)
+    let name = spec.name
+    if (!isExerciseAvailable(name, gym)) {
+      const substitute = findAvailableSubstitute(name, gym, usedNames)
+      if (substitute) {
+        name = substitute
+        usedNames.push(substitute)
+      }
+    }
+    const { exercise, exercises: updated } = getOrCreateExercise(currentExercises, name)
+    if (exerciseIds.includes(exercise.id)) continue
     currentExercises = updated
     exerciseIds.push(exercise.id)
     defaultSets[exercise.id] = Array.from({ length: spec.sets }, () => ({ weight: 0, reps: spec.reps }))

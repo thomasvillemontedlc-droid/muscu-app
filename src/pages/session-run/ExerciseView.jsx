@@ -64,6 +64,7 @@ import { getFirstWorkSetIndex, isWarmupSet } from '../../domain/setKinds.js'
 import { Confetti } from '../../components/Confetti.jsx'
 import { BigButton } from '../../components/BigButton.jsx'
 import { TourStep } from '../../components/TourStep.jsx'
+import { getActiveGym, isExerciseAvailable } from '../../domain/gym.js'
 
 // Délai pendant lequel le retour visuel (vert + coche + confettis) reste
 // affiché avant de réellement avancer à la série/l'écran suivant — assez
@@ -780,7 +781,7 @@ export function ExerciseView({ session, data, setData }) {
   // terminé, tant qu'elle n'a pas été masquée pour cette séance.
   const completeSuggestion =
     !session.completeSuggestionDismissed && isLastRemainingExercise(session)
-      ? suggestExerciseToComplete(session, data.sessions, data.templates, data.exercises)
+      ? suggestExerciseToComplete(session, data.sessions, data.templates, data.exercises, undefined, getActiveGym(data))
       : null
 
   return (
@@ -805,7 +806,12 @@ export function ExerciseView({ session, data, setData }) {
       {!restCompact && <RestBanner timer={timer} onAdjust={handleAdjustRest} nextLastPerformance={lastSummary} />}
 
       <div className="exercise-active__title-row">
-        <h1>{entry.exerciseName}</h1>
+        <h1>
+          {entry.exerciseName}
+          {!isExerciseAvailable(entry.exerciseName, getActiveGym(data)) && (
+            <span className="gym-missing-tag">pas dans ta salle</span>
+          )}
+        </h1>
         <button type="button" className="exercise-active__replace" onClick={() => setReplaceOpen(true)} disabled={validating}>
           Remplacer
         </button>

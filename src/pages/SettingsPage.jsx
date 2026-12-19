@@ -6,6 +6,7 @@ import { filterSessionsByScope } from '../domain/sessions.js'
 import { seedDefaultExercises } from '../domain/exercises.js'
 import { parseImportedData } from '../storage/storage.js'
 import { recordBackup } from '../domain/backup.js'
+import { getActiveGym } from '../domain/gym.js'
 import { downloadJson, getExportFilename } from '../lib/downloadJson.js'
 import { resetTour } from '../storage/tour.js'
 import { BigButton } from '../components/BigButton.jsx'
@@ -138,6 +139,18 @@ export function SettingsPage() {
             ))}
           </select>
         </label>
+      </section>
+
+      <section className="settings-section">
+        <h2>Ma salle</h2>
+        <p>
+          {getActiveGym(data)
+            ? `${getActiveGym(data).name} : ${getActiveGym(data).equipmentIds.length} équipements cochés.`
+            : 'Indique le matériel de ta salle pour ne voir que les exercices faisables.'}
+        </p>
+        <BigButton variant="secondary" onClick={() => navigate('/gym')}>
+          Configurer ma salle
+        </BigButton>
       </section>
 
       <section className="settings-section">

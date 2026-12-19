@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = 11
+export const SCHEMA_VERSION = 12
 
 export function createEmptyData() {
   return {
@@ -24,6 +24,10 @@ export function createEmptyData() {
     // #getNextTemplateOverrideId) : {templateId, setAt} ou null. Optionnel,
     // absent des données plus anciennes (traité comme null).
     nextTemplate: null,
+    // "Ma salle" (domain/gym.js) : salles enregistrées avec leur matériel,
+    // et celle où l'on s'entraîne en ce moment (null = aucun filtre).
+    gyms: [],
+    activeGymId: null,
     settings: {},
   }
 }

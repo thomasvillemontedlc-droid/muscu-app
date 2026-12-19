@@ -3,6 +3,8 @@ import { getExerciseMuscles, getMuscleLabel, matchesExerciseSearch, MUSCLE_GROUP
 import { ExerciseImageOverlay } from './ExerciseImageOverlay.jsx'
 import { ExerciseThumbnail } from './ExerciseThumbnail.jsx'
 import { BigButton } from './BigButton.jsx'
+import { useAppDataContext } from '../hooks/AppDataContext.jsx'
+import { getActiveGym, isExerciseAvailable } from '../domain/gym.js'
 
 // Champ texte avec suggestions cliquables, triées pour faire remonter les
 // exercices déjà utilisés (suggestedIds) avant le reste. Liste déroulante
@@ -15,6 +17,8 @@ export function ExercisePicker({ exercises, suggestedIds = [], onAdd }) {
   const [open, setOpen] = useState(false)
   const [muscleFilter, setMuscleFilter] = useState('')
   const [zoomedName, setZoomedName] = useState(null)
+  const { data } = useAppDataContext()
+  const gym = getActiveGym(data)
 
   function handleSubmit(e) {
     e.preventDefault()
@@ -57,7 +61,15 @@ export function ExercisePicker({ exercises, suggestedIds = [], onAdd }) {
   // Recherche sans accents, par mots, et par synonymes (noms anglais de
   // salle...) : voir domain/muscleGroups.js#matchesExerciseSearch.
   const query = value.trim()
-  const filtered = query ? ordered.filter((e) => matchesExerciseSearch(e.name, query)) : ordered
+  const matching = query ? ordered.filter((e) => matchesExerciseSearch(e.name, query)) : ordered
+  // Salle choisie (domain/gym.js) : sans recherche, seulement ce qui est
+  // faisable ; avec une recherche, tout, le matériel absent signalé et
+  // classé en dernier (on cherche peut-être exprès un exercice d'ailleurs).
+  const isAvailable = (e) => isExerciseAvailable(e.name, gym)
+  const filtered = query
+    ? [...matching.filter(isAvailable), ...matching.filter((e) => !isAvailable(e))]
+    : matching.filter(isAvailable)
+  const hiddenCount = query ? 0 : matching.length - filtered.length
 
   return (
     <div className="exercise-picker">
@@ -91,7 +103,10 @@ export function ExercisePicker({ exercises, suggestedIds = [], onAdd }) {
         (filtered.length > 0 ? (
           <ul className="exercise-picker__suggestions">
             {filtered.map((exercise) => (
-              <li key={exercise.id} className="exercise-picker__suggestion">
+              <li
+                key={exercise.id}
+                className={`exercise-picker__suggestion${isAvailable(exercise) ? '' : ' exercise-picker__suggestion--missing'}`}
+              >
                 {/* onMouseDown (pas onClick) pour s'exécuter avant le onBlur du champ */}
                 <button type="button" onMouseDown={() => handleSelect(exercise)}>
                   <ExerciseThumbnail
@@ -100,6 +115,7 @@ export function ExercisePicker({ exercises, suggestedIds = [], onAdd }) {
                     className="exercise-picker__thumb"
                   />
                   {exercise.name}
+                  {!isAvailable(exercise) && <span className="gym-missing-tag">pas dans ta salle</span>}
                 </button>
                 {/* Bouton distinct (stopPropagation + preventDefault) pour agrandir
                     l'image sans déclencher l'ajout de l'exercice du bouton ci-dessus. */}
@@ -121,6 +137,12 @@ export function ExercisePicker({ exercises, suggestedIds = [], onAdd }) {
         ) : (
           muscleFilter && <p className="exercise-picker__empty">Aucun exercice pour ce muscle.</p>
         ))}
+      {open && hiddenCount > 0 && (
+        <p className="exercise-picker__empty">
+          {hiddenCount} exercice{hiddenCount > 1 ? 's' : ''} masqué{hiddenCount > 1 ? 's' : ''} : matériel absent de{' '}
+          {gym.name}. Tape son nom pour le retrouver.
+        </p>
+      )}
 
       {zoomedName && <ExerciseImageOverlay name={zoomedName} onClose={() => setZoomedName(null)} />}
     </div>

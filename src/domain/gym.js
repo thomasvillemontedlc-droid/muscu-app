@@ -237,29 +237,55 @@ export function isExerciseAvailable(exerciseName, gym) {
   )
 }
 
-// Remplaçant faisable dans la salle pour un exercice qui ne l'est pas : un
-// exercice du catalogue qui partage le plus de muscles principaux (puis
-// secondaires), hors `excludedNames`. null si aucun.
-export function findAvailableSubstitute(exerciseName, gym, excludedNames = []) {
+// Remplaçants faisables dans la salle pour un exercice qui ne l'est pas, du
+// plus proche au moins proche : exercices du catalogue qui partagent au
+// moins un muscle principal, classés par muscles principaux puis
+// secondaires en commun ; à égalité, une machine ou du matériel passe
+// devant le poids du corps (on est en salle pour s'en servir). Hors
+// `excludedNames`.
+export function findAvailableSubstitutes(exerciseName, gym, excludedNames = [], limit = 3) {
   const { primary, secondary } = getExerciseMuscles(exerciseName)
-  if (primary.length === 0) return null
+  if (primary.length === 0) return []
   const excluded = new Set(excludedNames.map(slugify))
-  let best = null
-  let bestScore = 0
-  for (const entry of Object.values(EXERCISE_MUSCLES)) {
-    if (excluded.has(slugify(entry.name)) || !isExerciseAvailable(entry.name, gym)) continue
-    // À muscles égaux, un exercice avec du matériel de la salle passe devant
-    // le poids du corps (on est en salle pour s'en servir).
-    const score =
-      entry.primary.filter((m) => primary.includes(m)).length * 3 +
-      entry.secondary.filter((m) => secondary.includes(m)).length +
-      (getRequiredEquipment(entry.name).length > 0 ? 0.5 : 0)
-    if (entry.primary.some((m) => primary.includes(m)) && score > bestScore) {
-      best = entry.name
-      bestScore = score
-    }
-  }
-  return best
+  return Object.values(EXERCISE_MUSCLES)
+    .filter((entry) => !excluded.has(slugify(entry.name)) && isExerciseAvailable(entry.name, gym))
+    .filter((entry) => entry.primary.some((m) => primary.includes(m)))
+    .map((entry) => ({
+      name: entry.name,
+      score:
+        entry.primary.filter((m) => primary.includes(m)).length * 3 +
+        entry.secondary.filter((m) => secondary.includes(m)).length +
+        (getRequiredEquipment(entry.name).length > 0 ? 0.5 : 0),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((entry) => entry.name)
+}
+
+export function findAvailableSubstitute(exerciseName, gym, excludedNames = []) {
+  return findAvailableSubstitutes(exerciseName, gym, excludedNames, 1)[0] ?? null
+}
+
+// Adaptation des séances types existantes à la salle : pour chacune, ses
+// exercices impossibles dans la salle, avec jusqu'à 3 remplaçants proposés
+// (le premier par défaut). Rien n'est modifié ici : voir GymPage.jsx, où
+// l'utilisateur choisit avant d'appliquer.
+export function planGymAdaptation(templates, exercises, gym) {
+  if (!gym) return []
+  return templates
+    .map((template) => {
+      const names = template.exerciseIds.map((id) => exercises.find((e) => e.id === id)?.name).filter(Boolean)
+      const swaps = template.exerciseIds
+        .map((exerciseId) => exercises.find((e) => e.id === exerciseId))
+        .filter((exercise) => exercise && !isExerciseAvailable(exercise.name, gym))
+        .map((exercise) => ({
+          exerciseId: exercise.id,
+          fromName: exercise.name,
+          options: findAvailableSubstitutes(exercise.name, gym, names),
+        }))
+      return { templateId: template.id, templateName: template.name, swaps }
+    })
+    .filter((plan) => plan.swaps.length > 0)
 }
 
 export function createGym(gyms, name) {

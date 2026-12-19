@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatClock } from '../lib/formatClock.js'
+import { formatClock, formatCount } from '../lib/formatClock.js'
 import { NumberField } from './NumberField.jsx'
 
 const DEFAULT_CUSTOM_SECONDS = 5
@@ -13,13 +13,31 @@ const DEFAULT_CUSTOM_SECONDS = 5
 // zéro. `nextLastPerformance` (optionnel) : résumé de la dernière
 // performance du prochain exercice (lib/formatSet.js#formatPerformanceSummary),
 // précédé de son nom si `nextExerciseName` est fourni.
-export function RestBanner({ timer, onAdjust, nextExerciseName, nextLastPerformance }) {
+// `countUp` : avant un exercice au temps (gainage...), le repos s'affiche
+// comme un chrono qui monte (1, 2, 3...) jusqu'à ce qu'on relance l'exercice,
+// sans réglages +/- ; le bip sonne quand même à la durée de repos prévue.
+export function RestBanner({ timer, onAdjust, nextExerciseName, nextLastPerformance, countUp = false }) {
   // État purement local à ce bandeau (la valeur tapée, pas le repos
   // lui-même) : pas besoin de le faire vivre dans la séance, il repart à sa
   // valeur par défaut à chaque nouveau montage du composant.
   const [customSeconds, setCustomSeconds] = useState(DEFAULT_CUSTOM_SECONDS)
 
   if (!timer) return null
+
+  if (countUp) {
+    return (
+      <div className="rest-timer rest-timer--count-up">
+        <span className="rest-timer__label">Repos</span>
+        <span className="rest-timer__clock">{formatCount(Math.floor(timer.elapsedMs / 1000))}</span>
+        <p className="rest-timer__count-up-hint">Bip à {formatClock(timer.restSeconds * 1000)}</p>
+        {!timer.audioReady && (
+          <p className="rest-timer__audio-locked" role="status">
+            🔇 Touche l'écran pour réactiver le son
+          </p>
+        )}
+      </div>
+    )
+  }
 
   function handleCustomSecondsChange(value) {
     // Au moins 1s : un montant à 0 ou négatif rendrait les boutons +/-

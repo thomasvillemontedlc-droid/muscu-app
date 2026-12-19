@@ -120,6 +120,12 @@ function migrate(data) {
     migrated = { ...migrated, exercises: seedDefaultExercises(migrated.exercises) }
   }
 
+  // v10 -> v11 : machines vues en salle (total abdominal, pulldown, upper
+  // back). Seules les entrées manquantes sont ajoutées.
+  if (previousVersion < 11) {
+    migrated = { ...migrated, exercises: seedDefaultExercises(migrated.exercises) }
+  }
+
   return migrated
 }
 

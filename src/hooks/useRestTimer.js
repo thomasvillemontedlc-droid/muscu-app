@@ -151,5 +151,11 @@ export function useRestTimer(session, setData) {
     }
   }, [active])
 
-  return active ? { remainingMs, isOvershoot, overshootMs, countdownSecond, endedWhileAway, audioReady } : null
+  // Temps écoulé depuis le début du repos : affichage qui compte vers le
+  // haut avant un exercice au temps (voir RestBanner#countUp).
+  const elapsedMs = active ? Math.max(0, now - session.restStartedAt) : null
+
+  return active
+    ? { remainingMs, isOvershoot, overshootMs, elapsedMs, countdownSecond, endedWhileAway, audioReady, restSeconds: session.restSeconds }
+    : null
 }

@@ -10,7 +10,9 @@ import { NumberField } from './NumberField.jsx'
 // fait ici, sans rien changer pour ExerciseView.jsx ni SetRow.jsx. Les
 // champs restent modifiables à la main quand le chrono est arrêté
 // (correction, ou saisie d'une durée déjà connue).
-export function DurationField({ value, onChange, className, disabled, 'aria-label': ariaLabel }) {
+// `withTimer={false}` : champs seuls, sans chrono (saisie à la main sous le
+// chrono de gainage de l'écran d'exercice, voir HoldTimer.jsx).
+export function DurationField({ value, onChange, className, disabled, withTimer = true, 'aria-label': ariaLabel }) {
   const [running, setRunning] = useState(false)
   const startRef = useRef(0)
   const baseRef = useRef(0)
@@ -66,7 +68,7 @@ export function DurationField({ value, onChange, className, disabled, 'aria-labe
           <span>s</span>
         </label>
       </div>
-      {running ? (
+      {!withTimer ? null : running ? (
         <button type="button" className="duration-field__toggle duration-field__toggle--active" onClick={handleStop}>
           ⏸ Arrêter le chrono
         </button>

@@ -47,6 +47,7 @@ import { CompleteSessionCard } from '../../components/CompleteSessionCard.jsx'
 import { DraggableList } from '../../components/DraggableList.jsx'
 import { ExercisePicker } from '../../components/ExercisePicker.jsx'
 import { SetRow, SetRowHeader } from '../../components/SetRow.jsx'
+import { HoldTimer } from '../../components/HoldTimer.jsx'
 import { DoneSetsEditor } from '../../components/DoneSetsEditor.jsx'
 import { DurationField } from '../../components/DurationField.jsx'
 import { ExerciseImage } from '../../components/ExerciseImage.jsx'
@@ -146,6 +147,24 @@ export function ExerciseView({ session, data, setData }) {
   const isCorrection = session.currentSetIndex < (entry.doneSetCount ?? 0)
   const exercise = data.exercises.find((e) => e.id === entry.exerciseId)
   const isTimeBased = getExerciseUnit(entry.exerciseName) === 'time'
+  // Chrono d'un exercice au temps en cours (voir handleStartHold), mémorisé
+  // sur la séance pour survivre à un passage en arrière-plan.
+  const holdStartedAt =
+    session.hold?.exerciseId === entry.exerciseId && session.hold?.setIndex === session.currentSetIndex
+      ? session.hold.startedAt
+      : null
+  // Nombre de séries réglable pendant l'exercice, sans jamais retirer une
+  // série déjà faite ni celle en cours.
+  const displayedSetCount = getDisplayedSetCount(entry.sets, exercise?.unilateral)
+  const minSetCount = Math.max(
+    1,
+    Math.ceil(
+      getDisplayedSetCount(
+        entry.sets.slice(0, Math.max(session.currentSetIndex, (entry.doneSetCount ?? 0) - 1) + 1),
+        false,
+      ) / (exercise?.unilateral ? 2 : 1),
+    ),
+  )
   const otherSessions = data.sessions.filter((s) => s.id !== session.id)
   const last = getLastPerformance(otherSessions, entry.exerciseId)
   // Rappel pendant le repos (bandeau RestBanner) : même source que le
@@ -281,6 +300,47 @@ export function ExerciseView({ session, data, setData }) {
       setData((current) => ({ ...current, sessions: validateCurrentSet(current.sessions, session.id) }))
       setValidating(false)
     }, VALIDATE_FEEDBACK_MS)
+  }
+
+  // Gainage & co : le chrono part de 0. Lancé pendant le repos, il clôt
+  // d'abord ce repos (temps réellement pris enregistré, voir skipRest).
+  function handleStartHold() {
+    unlockAudio()
+    setData((current) => {
+      const currentSession = current.sessions.find((s) => s.id === session.id)
+      const sessions = currentSession?.restStartedAt != null ? skipRest(current.sessions, session.id) : current.sessions
+      return {
+        ...current,
+        sessions: updateSession(sessions, session.id, {
+          hold: { exerciseId: entry.exerciseId, setIndex: session.currentSetIndex, startedAt: Date.now() },
+        }),
+      }
+    })
+  }
+
+  // Arrêt : la durée tenue devient celle de la série (seulement celle-ci),
+  // puis validation normale, qui lance le repos.
+  function handleStopHold() {
+    if (holdStartedAt == null) return
+    setData((current) => {
+      const seconds = Math.max(0, Math.round((Date.now() - holdStartedAt) / 1000))
+      return {
+        ...current,
+        sessions: updateSession(
+          updateSingleSet(current.sessions, session.id, entry.exerciseId, session.currentSetIndex, { reps: seconds }),
+          session.id,
+          { hold: null },
+        ),
+      }
+    })
+    handleValidate()
+  }
+
+  function handleSetCountChangeCurrent(count) {
+    setData((current) => ({
+      ...current,
+      sessions: setSetCount(current.sessions, session.id, entry.exerciseId, Math.max(minSetCount, count), exercise?.unilateral),
+    }))
   }
 
   function handleFinishExercise() {
@@ -639,7 +699,11 @@ export function ExerciseView({ session, data, setData }) {
   // fenêtre (défilement), mais ne réduit jamais la taille du chrono
   // lui-même. Dès le dépassement, l'écran normal revient pour permettre
   // d'enchaîner sur la série suivante.
-  if (timer && !timer.isOvershoot && !restCompact) {
+  // Avant un exercice au temps, le repos compte vers le haut et reste à
+  // l'écran jusqu'à ce qu'on relance l'exercice (pas de bascule au
+  // dépassement).
+  const countUpRest = isTimeBased
+  if (timer && (!timer.isOvershoot || countUpRest) && !restCompact) {
     return (
       <div className="page rest-page">
         {navButtons}
@@ -664,7 +728,7 @@ export function ExerciseView({ session, data, setData }) {
             <p className="rest-page__next-label">{doneSetCount > 0 ? 'Série suivante' : 'Prochain exercice'}</p>
             <h2 className="rest-page__next-name">{entry.exerciseName}</h2>
           </div>
-          <RestBanner timer={timer} onAdjust={handleAdjustRest} nextLastPerformance={lastSummary} />
+          <RestBanner timer={timer} onAdjust={handleAdjustRest} nextLastPerformance={lastSummary} countUp={countUpRest} />
         </div>
         {restImageOpen && <ExerciseImageOverlay name={entry.exerciseName} onClose={() => setRestImageOpen(false)} />}
         <TourStep
@@ -700,9 +764,13 @@ export function ExerciseView({ session, data, setData }) {
         {/* Action la plus fréquente pendant le repos : un vrai bouton large
             en bas, à portée de pouce (avant : petit lien souligné). */}
         <div className="rest-page__skip-bar">
-          <BigButton variant="secondary" onClick={handleSkipRest}>
-            Passer le repos
-          </BigButton>
+          {countUpRest ? (
+            <BigButton onClick={handleStartHold}>▶ Démarrer {entry.exerciseName.toLowerCase()}</BigButton>
+          ) : (
+            <BigButton variant="secondary" onClick={handleSkipRest}>
+              Passer le repos
+            </BigButton>
+          )}
         </div>
       </div>
     )
@@ -790,29 +858,42 @@ export function ExerciseView({ session, data, setData }) {
           )}
 
 
-          <div className={`exercise-active__fields${validating ? ' exercise-active__fields--validated' : ''}`}>
+          <div
+            className={`exercise-active__fields${validating ? ' exercise-active__fields--validated' : ''}${
+              isTimeBased ? ' exercise-active__fields--time' : ''
+            }`}
+          >
             {validating && <span className="exercise-active__check">✓</span>}
             {validating && <Confetti />}
 
             <label className="exercise-active__field">
               <span>{isTimeBased ? 'Durée' : 'Répétitions'}</span>
               {isTimeBased ? (
-                <DurationField
-                  // ExerciseView ne démonte jamais entre deux séries, deux
-                  // exercices, ni même deux séances (SessionRunPage ne key
-                  // pas sur session.id, voir son commentaire sur la
-                  // persistance du chrono de repos) : sans cette key, le
-                  // chrono au temps (running/refs internes, voir
-                  // DurationField.jsx) resterait un état React local
-                  // partagé entre tout ça, au lieu de repartir à zéro à
-                  // chaque nouvelle série.
-                  key={`${session.id}-${entry.exerciseId}-${session.currentSetIndex}`}
-                  className="exercise-active__input"
-                  value={set.reps}
-                  onChange={handleRepsChange}
-                  disabled={validating}
-                  aria-label="Durée"
-                />
+                <>
+                  <HoldTimer startedAt={holdStartedAt} targetSeconds={set.reps} />
+                  {/* Saisie à la main : corriger une durée, ou en noter une
+                      chronométrée ailleurs. */}
+                  {holdStartedAt == null && (
+                    <details className="hold-timer__manual">
+                      <summary>Saisir la durée à la main</summary>
+                      <DurationField
+                        // Voir le commentaire d'origine : ExerciseView ne se
+                        // démonte jamais entre deux séries, la key remet le
+                        // champ à zéro à chaque nouvelle série.
+                        key={`${session.id}-${entry.exerciseId}-${session.currentSetIndex}`}
+                        className="exercise-active__input"
+                        value={set.reps}
+                        onChange={handleRepsChange}
+                        disabled={validating}
+                        withTimer={false}
+                        aria-label="Durée"
+                      />
+                      <button type="button" className="add-set-button" onClick={handleValidate} disabled={validating}>
+                        Valider cette durée
+                      </button>
+                    </details>
+                  )}
+                </>
               ) : (
                 <>
                   <StepperField
@@ -874,15 +955,39 @@ export function ExerciseView({ session, data, setData }) {
           {/* Collé en bas de l'écran (au-dessus de la barre de navigation) :
               validable sans avoir à faire défiler. */}
           <div className="exercise-active__validate-bar">
-            <BigButton onClick={handleValidate} disabled={validating}>
-              {validating
-                ? 'Série validée ✓'
-                : isCorrection
-                  ? 'Valider la correction'
-                  : isWarmup
-                    ? "Valider l'échauffement"
-                    : 'Valider la série'}
-            </BigButton>
+            {isTimeBased && !isCorrection ? (
+              holdStartedAt != null ? (
+                <BigButton onClick={handleStopHold} disabled={validating}>
+                  ■ Stop et valider
+                </BigButton>
+              ) : (
+                <BigButton onClick={handleStartHold} disabled={validating}>
+                  {validating ? 'Série validée ✓' : '▶ Démarrer'}
+                </BigButton>
+              )
+            ) : (
+              <BigButton onClick={handleValidate} disabled={validating}>
+                {validating
+                  ? 'Série validée ✓'
+                  : isCorrection
+                    ? 'Valider la correction'
+                    : isWarmup
+                      ? "Valider l'échauffement"
+                      : 'Valider la série'}
+              </BigButton>
+            )}
+          </div>
+
+          {/* Une série de plus ou de moins sans quitter l'exercice. */}
+          <div className="exercise-active__set-count">
+            <span>Séries</span>
+            <StepperField
+              value={displayedSetCount}
+              onChange={handleSetCountChangeCurrent}
+              step={1}
+              min={minSetCount}
+              aria-label="Nombre de séries de cet exercice"
+            />
           </div>
 
           {!restCompact && correctableSetIndexes.length > 0 && (

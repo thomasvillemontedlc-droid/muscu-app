@@ -4342,3 +4342,90 @@ body {
   text-overflow: ellipsis;
   max-width: 100%;
 }
+
+/* Chrono des exercices au temps (HoldTimer.jsx) : gros compteur qui monte. */
+.hold-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.hold-timer__value {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 4.5rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+}
+
+.hold-timer--running .hold-timer__value {
+  color: var(--color-text);
+}
+
+.hold-timer__target {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.hold-timer__manual summary {
+  cursor: pointer;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 6px 0;
+}
+
+/* Repos qui compte vers le haut avant un exercice au temps (RestBanner). */
+.rest-timer--count-up {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rest-timer__label {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.rest-timer__count-up-hint {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+/* Nombre de séries réglable pendant l'exercice. */
+.exercise-active__set-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+/* Exercice au temps : le chrono prend toute la largeur, le poids (lest
+   éventuel) passe dessous. Sélecteurs plus précis que
+   .exercise-active__field span, qui réduisait le compteur à la taille d'un
+   libellé. */
+.exercise-active__fields--time {
+  flex-direction: column;
+}
+
+.exercise-active__field .hold-timer__value {
+  font-size: 4.5rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.exercise-active__field .hold-timer--running .hold-timer__value {
+  color: var(--color-text);
+}
+
+.exercise-active__field .hold-timer__target {
+  margin: 0;
+}

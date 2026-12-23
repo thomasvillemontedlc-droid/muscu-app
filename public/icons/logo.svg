@@ -1,10 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- "M" de Muscu dont les jambages sont les disques d'une barre chargée. -->
+  <!-- M penché, façon marque de sport. Tient dans la zone sûre des icônes
+       "maskable" (cercle de 80 % du côté). -->
   <rect width="512" height="512" fill="#0a0a0b"/>
-  <g transform="translate(256 256) scale(1.22) translate(-256 -256)">
-    <path fill="#c6ff3d" d="M148 150h24a14 14 0 0 1 14 14v184a14 14 0 0 1-14 14h-24a14 14 0 0 1-14-14V164a14 14 0 0 1 14-14zM340 150h24a14 14 0 0 1 14 14v184a14 14 0 0 1-14 14h-24a14 14 0 0 1-14-14V164a14 14 0 0 1 14-14z"/>
-    <path fill="none" stroke="#c6ff3d" stroke-width="52" stroke-linejoin="round" stroke-linecap="round" d="M160 176 256 296 352 176"/>
-    <rect fill="#4d9bff" x="94" y="198" width="28" height="116" rx="10"/>
-    <rect fill="#4d9bff" x="390" y="198" width="28" height="116" rx="10"/>
-  </g>
+  <path transform="translate(256 256) scale(0.98) translate(-256 -256)" fill="#c6ff3d" d="M92 384 L152 128 H222 L252 262 L346 128 H420 L360 384 H290 L322 246 L246 352 H222 L192 246 L162 384 Z"/>
 </svg>

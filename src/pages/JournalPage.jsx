@@ -15,7 +15,7 @@ import { isProfileFilled } from '../domain/meals.js'
 import { isFeatureOn } from '../domain/testFeatures.js'
 import { BigButton } from '../components/BigButton.jsx'
 import { FormPicker } from '../components/FormPicker.jsx'
-import { MealFoods, MealText } from '../components/MealFoods.jsx'
+import { DayMeals } from '../components/DayMeals.jsx'
 import { OtherSports } from '../components/OtherSports.jsx'
 import { ProfileCard } from '../components/ProfileCard.jsx'
 import { ProteinTarget } from '../components/ProteinTarget.jsx'
@@ -24,8 +24,8 @@ import { TestFeature } from '../components/TestFeature.jsx'
 // Hauteur pleine des barres de la semaine.
 const FULL_BAR_MINUTES = 10 * 60
 
-// Journal quotidien, en trois blocs : sommeil et forme, alimentation (texte
-// libre ou aliment par aliment), sport. Volontairement court, tout est optionnel et enregistré à la
+// Journal quotidien, en trois blocs : sommeil et forme, alimentation (un
+// repas ouvert à la fois), sport. Volontairement court, tout est optionnel et enregistré à la
 // saisie. Voir domain/journal.js.
 export function JournalPage() {
   const { data, setData } = useAppDataContext()
@@ -142,10 +142,7 @@ export function JournalPage() {
         <TestFeature id="coach">
           <ProteinTarget data={data} entry={entry} />
         </TestFeature>
-        <MealText data={data} setData={setData} dayKey={dayKey} suggest={coachOn} />
-        <TestFeature id="coach">
-          <MealFoods key={dayKey} data={data} setData={setData} dayKey={dayKey} />
-        </TestFeature>
+        <DayMeals key={dayKey} data={data} setData={setData} dayKey={dayKey} assisted={coachOn} />
         <p className="journal-card__label">Assez de protéines ?</p>
         <div className="journal-choices">
           {PROTEIN_OPTIONS.map((option) => (

@@ -5566,28 +5566,30 @@ circle.pulley-guide__body {
 }
 
 .meal-item {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 8px;
-  padding: 8px 0;
   border-bottom: 1px solid var(--color-border);
 }
 
 .meal-item__name {
   display: grid;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
 .meal-item__portion {
   display: flex;
-  grid-column: 1 / -1;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  padding-bottom: 10px;
 }
 
-.meal-item__portion > button,
-.meal-item__remove {
+.meal-item__portion > button {
   width: 44px;
   height: 44px;
   flex: none;
@@ -5598,7 +5600,20 @@ circle.pulley-guide__body {
   font: inherit;
 }
 
+/* Bouton de retrait, aussi dans OtherSports.jsx. */
 .meal-item__remove {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  font: inherit;
+  border: none;
+  background: none;
+  color: var(--color-muted);
+}
+
+.meal-item__portion > .meal-item__remove {
+  width: auto;
+  margin-left: auto;
   border: none;
   background: none;
   color: var(--color-muted);
@@ -5617,10 +5632,6 @@ circle.pulley-guide__body {
 .meal-item__portion input {
   width: 84px;
   text-align: center;
-}
-
-.meal-search__label {
-  display: block;
 }
 
 .protein-target {
@@ -5981,138 +5992,6 @@ circle.pulley-guide__body {
   margin-top: 10px;
 }
 
-/* Défis entre amis (ChallengesPage.jsx). */
-.challenge-notice {
-  margin: 0 0 14px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--color-surface-2);
-}
-
-.challenge-field {
-  display: block;
-  margin: 12px 0;
-}
-
-.challenge-field > span,
-.challenge-field > small {
-  display: block;
-  margin-bottom: 6px;
-  color: var(--color-muted);
-  font-size: 0.85rem;
-}
-
-.challenge-received {
-  border: 2px solid var(--color-accent-text);
-}
-
-.challenge-received__promise {
-  margin: 10px 0 0;
-  color: var(--color-muted);
-  font-size: 0.85rem;
-  text-align: center;
-}
-
-.challenge-link {
-  display: block;
-  width: 100%;
-  min-height: var(--touch-min);
-  margin-top: 6px;
-  border: none;
-  background: transparent;
-  color: var(--color-muted);
-  font: inherit;
-  font-size: 0.9rem;
-  text-decoration: underline;
-}
-
-.challenge-steps {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0 16px;
-  padding-left: 1.4rem;
-}
-
-.page .challenge-card__title {
-  margin: 0 0 4px;
-  font-family: inherit;
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: normal;
-  text-transform: none;
-}
-
-.challenge-card__status {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: -8px -8px 0 0;
-  color: var(--color-muted);
-  font-size: 0.85rem;
-}
-
-.challenge-card--won .challenge-card__status span {
-  color: var(--color-accent-text);
-  font-weight: 700;
-}
-
-.challenge-card__status button {
-  width: 44px;
-  height: 44px;
-  border: none;
-  background: transparent;
-  color: var(--color-muted);
-  font: inherit;
-}
-
-.challenge-ranking {
-  display: grid;
-  gap: 8px;
-  margin: 12px 0;
-  padding: 0;
-  list-style: none;
-}
-
-.challenge-ranking li {
-  display: grid;
-  grid-template-columns: minmax(0, 5.5rem) 1fr auto;
-  align-items: center;
-  gap: 10px;
-}
-
-.challenge-ranking li > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.challenge-ranking__me {
-  font-weight: 700;
-}
-
-.challenge-ranking__track {
-  height: 8px;
-  border-radius: 4px;
-  background: var(--color-surface-2);
-  overflow: hidden;
-}
-
-.challenge-ranking__track span {
-  display: block;
-  height: 100%;
-  background: var(--color-primary);
-}
-
-.challenge-card__actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 8px;
-}
-
-.challenge-new {
-  margin-top: 0;
-}
-
 /* Tiroir d'une famille d'aliments : une ligne entière, sous son bouton. */
 .food-chips > .food-family {
   flex: 0 0 100%;
@@ -6121,4 +6000,61 @@ circle.pulley-guide__body {
   padding: 10px;
   border-radius: 14px;
   background: var(--color-surface-2);
+}
+
+/* Repas du jour (DayMeals.jsx) : une ligne par repas, un seul ouvert. */
+.day-meals {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-meals > li {
+  scroll-margin: 16px 0 90px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.day-meals__row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+
+.day-meals__text {
+  display: grid;
+}
+
+.day-meals__text small {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.day-meals__sign {
+  color: var(--color-accent-text);
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.day-meals__editor {
+  padding-bottom: 12px;
+}
+
+.day-meals__editor textarea {
+  margin-top: 8px;
+}
+
+.day-meals__editor .food-chips {
+  margin-top: 12px;
 }

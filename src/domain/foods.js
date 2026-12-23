@@ -1,4 +1,5 @@
 import { shiftDayKey } from './journal.js'
+import { getMeals } from './mealTimes.js'
 
 // Familles d'aliments suivies dans le journal : on coche, ou elles sont
 // reconnues dans le texte des repas. Repères de Santé publique France
@@ -39,16 +40,21 @@ export function detectFoods(text) {
   return PATTERNS.filter(([, pattern]) => pattern.test(plain)).map(([id]) => id)
 }
 
-// Aliments du jour : le texte, corrigé par ce qui a été coché ou décoché
-// (entry.foods : { fish: true, meat: false }).
-export function getDayFoods(entry) {
-  const foods = new Set(detectFoods(entry?.meals))
-  for (const [id, on] of Object.entries(entry?.foods ?? {})) {
+// Aliments d'un repas : le texte, corrigé par ce qui a été coché ou décoché
+// (foods : { fish: true, meat: false }).
+export function getMealFoods({ meals, foods: checked, items }) {
+  const foods = new Set(detectFoods(meals))
+  for (const [id, on] of Object.entries(checked ?? {})) {
     if (on) foods.add(id)
     else foods.delete(id)
   }
   // Un aliment précis ajouté compte pour sa famille, quoi que dise le texte.
-  for (const item of entry?.items ?? []) foods.add(item.family)
+  for (const item of items ?? []) foods.add(item.family)
+  return foods
+}
+
+export function getDayFoods(entry) {
+  const foods = new Set(getMeals(entry).flatMap((meal) => [...getMealFoods(meal)]))
   // "Fruits ou légumes" : le repère du bilan, des quêtes et des trophées (et
   // l'ancienne famille unique des journaux déjà remplis).
   if (foods.has('vegetables') || foods.has('fruits')) foods.add('veg')
@@ -57,15 +63,15 @@ export function getDayFoods(entry) {
 
 // Repas notés, en texte ou aliment par aliment.
 export function hasMealNotes(entry) {
-  return Boolean(entry?.meals?.trim()) || (entry?.items?.length ?? 0) > 0
+  return getMeals(entry).some((meal) => meal.meals.trim() || meal.items.length > 0)
 }
 
 export function hasFoodNotes(entry) {
-  return hasMealNotes(entry) || Object.values(entry?.foods ?? {}).some(Boolean)
+  return hasMealNotes(entry) || getMeals(entry).some((meal) => Object.values(meal.foods ?? {}).some(Boolean))
 }
 
-export function toggleFood(entry, id) {
-  return { ...entry?.foods, [id]: !getDayFoods(entry).has(id) }
+export function toggleFood(meal, id) {
+  return { ...meal?.foods, [id]: !getMealFoods(meal ?? {}).has(id) }
 }
 
 // Jours où chaque aliment apparaît, sur les 7 jours finissant à `dayKey`.

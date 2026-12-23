@@ -1,4 +1,4 @@
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { useAppData } from './hooks/useAppData.js'
 import { AppDataContext } from './hooks/AppDataContext.jsx'
 import { useTheme } from './hooks/useTheme.js'
@@ -14,7 +14,6 @@ import { ProgressPage } from './pages/ProgressPage.jsx'
 import { ProgramPage } from './pages/ProgramPage.jsx'
 import { XpBar } from './components/XpBar.jsx'
 import { TestFeature } from './components/TestFeature.jsx'
-import { ChallengesPage } from './pages/ChallengesPage.jsx'
 import { CampPage } from './pages/CampPage.jsx'
 import { CoachPage } from './pages/CoachPage.jsx'
 import { GymPage } from './pages/GymPage.jsx'
@@ -47,12 +46,13 @@ function AppLayout() {
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/program" element={<ProgramPage />} />
           <Route path="/camp" element={<TestFeature id="game" page><CampPage /></TestFeature>} />
-          <Route path="/defis" element={<TestFeature id="game" page><ChallengesPage /></TestFeature>} />
           <Route path="/bilan" element={<TestFeature id="coach" page><CoachPage /></TestFeature>} />
           <Route path="/gym" element={<GymPage />} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/print" element={<PrintPage />} />
+          {/* Adresse inconnue ou retirée : l'accueil plutôt qu'une page vide. */}
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
       {!live && <BottomNav />}

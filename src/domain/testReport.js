@@ -32,7 +32,6 @@ export function buildTestReport(data, comment = '', now = new Date()) {
     `Séances par semaine, sur 4 semaines : ${weeks.join(', ')} (la dernière est en cours)`,
     `Journal : ${plural(journalDays, 'jour')} sur les 28 derniers`,
     `Autres sports : ${plural(activities, 'sortie')} sur les 28 derniers jours`,
-    `Défis entre amis : ${(data.challenges ?? []).length}`,
     `Fonctions en test allumées : ${features.length ? features.join(', ') : 'aucune'}`,
     quiz.answered > 0 && `Quiz : ${plural(quiz.answered, 'réponse')}, dont ${quiz.right} juste${quiz.right > 1 ? 's' : ''}`,
     comment.trim() && `\nMon avis :\n${comment.trim()}`,

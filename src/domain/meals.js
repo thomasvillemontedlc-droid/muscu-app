@@ -82,8 +82,9 @@ export function suggestFromText(foods, text) {
   return [...new Set(found)].slice(0, 5)
 }
 
-export function completeMealText(text, food) {
-  return `${text.slice(0, getTypedEnd(text, food))}${food.name} `
+// L'aliment choisi passe dans la liste du repas : ses lettres quittent le texte.
+export function removeTypedFood(text, food) {
+  return text.slice(0, getTypedEnd(text, food))
 }
 
 function updateItems(data, dayKey, change) {
@@ -91,9 +92,9 @@ function updateItems(data, dayKey, change) {
   return { ...data, journal: { ...data.journal, [dayKey]: { ...entry, items: change(entry.items ?? []) } } }
 }
 
-export function addMealItem(data, dayKey, food) {
+export function addMealItem(data, dayKey, food, time) {
   const { id: foodId, name, family, protein, unit, unitName } = food
-  const item = { id: createId(), foodId, name, family, protein, grams: getPortion(data, food) }
+  const item = { id: createId(), foodId, name, family, protein, time, grams: getPortion(data, food) }
   if (unit) Object.assign(item, { unit, unitName })
   return updateItems(data, dayKey, (items) => [...items, item])
 }

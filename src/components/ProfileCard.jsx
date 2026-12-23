@@ -1,5 +1,6 @@
 import { isProfileFilled } from '../domain/meals.js'
 import { ProfileFields } from './ProfileFields.jsx'
+import { ProteinExplanation } from './ProteinTarget.jsx'
 
 // Poids, taille, séances. Rempli une fois pour toutes : en haut du journal
 // tant qu'il manque (avec une croix pour passer), tout en bas ensuite.
@@ -19,6 +20,7 @@ export function ProfileCard({ data, setData, onTop, onDone }) {
       )}
       {onTop && <p className="journal-card__hint">Pour savoir combien de protéines viser. À remplir une seule fois.</p>}
       <ProfileFields data={data} setData={setData} />
+      <ProteinExplanation data={data} />
       <p className="journal-card__hint">
         Repère pour un adulte en bonne santé. Maladie des reins ou grossesse : demande à ton médecin.
       </p>

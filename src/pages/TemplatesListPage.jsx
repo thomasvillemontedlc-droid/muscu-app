@@ -221,6 +221,11 @@ export function TemplatesListPage() {
           <GameCard data={data} linkToCamp />
         </TestFeature>
       )}
+      <TestFeature id="coach">
+        <Link to="/bilan" className="back-link home-link">
+          Ton bilan →
+        </Link>
+      </TestFeature>
 
       {data.templates.length > 0 && (
         <Link to="/program" className="back-link home-link">

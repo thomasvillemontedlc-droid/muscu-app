@@ -13,6 +13,7 @@ import { BodyHeatmap, BodyHeatmapLegend } from '../../components/BodyHeatmap.jsx
 import { BigButton } from '../../components/BigButton.jsx'
 import { RoutineRunner } from '../../components/RoutineRunner.jsx'
 import { SessionReward } from '../../components/SessionReward.jsx'
+import { SessionForm } from '../../components/FormPicker.jsx'
 import { TestFeature } from '../../components/TestFeature.jsx'
 import { TourStep } from '../../components/TourStep.jsx'
 
@@ -100,6 +101,10 @@ export function FinishedView({ session, data, setData }) {
           )}
         </section>
       )}
+
+      <TestFeature id="coach">
+        <SessionForm session={session} data={data} setData={setData} />
+      </TestFeature>
 
       <BodyHeatmap intensities={intensities} />
       <BodyHeatmapLegend intensities={intensities} />

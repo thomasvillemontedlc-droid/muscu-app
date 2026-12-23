@@ -34,7 +34,7 @@ export function TestFeature({ id, page = false, children }) {
           ← Séances
         </Link>
         <p className="empty-state">{text}</p>
-        <Link to="/settings">Ouvrir les réglages</Link>
+        <Link to="/settings" className="text-link">Ouvrir les réglages</Link>
       </div>
     ) : null
   if (!on) return message(`${TEST_FEATURES.find((f) => f.id === id).name} est en test. Allume-le dans Réglages.`)

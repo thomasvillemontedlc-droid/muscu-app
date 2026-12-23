@@ -14,6 +14,7 @@ import { ProgressPage } from './pages/ProgressPage.jsx'
 import { ProgramPage } from './pages/ProgramPage.jsx'
 import { TestFeature } from './components/TestFeature.jsx'
 import { CampPage } from './pages/CampPage.jsx'
+import { CoachPage } from './pages/CoachPage.jsx'
 import { GymPage } from './pages/GymPage.jsx'
 import { JournalPage } from './pages/JournalPage.jsx'
 import { SettingsPage } from './pages/SettingsPage.jsx'
@@ -41,6 +42,7 @@ function AppLayout() {
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/program" element={<ProgramPage />} />
           <Route path="/camp" element={<TestFeature id="game" page><CampPage /></TestFeature>} />
+          <Route path="/bilan" element={<TestFeature id="coach" page><CoachPage /></TestFeature>} />
           <Route path="/gym" element={<GymPage />} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/settings" element={<SettingsPage />} />

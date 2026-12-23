@@ -11,7 +11,10 @@ import {
   shiftDayKey,
   updateJournalDay,
 } from '../domain/journal.js'
+import { FOODS, getDayFoods, toggleFood } from '../domain/foods.js'
 import { BigButton } from '../components/BigButton.jsx'
+import { FormPicker } from '../components/FormPicker.jsx'
+import { TestFeature } from '../components/TestFeature.jsx'
 
 // Hauteur pleine des barres de la semaine.
 const FULL_BAR_MINUTES = 10 * 60
@@ -112,6 +115,13 @@ export function JournalPage() {
         )}
       </section>
 
+      <TestFeature id="coach">
+        <section className="journal-card">
+          <h2>Forme du jour</h2>
+          <FormPicker value={entry.form} onChange={(form) => update({ form })} />
+        </section>
+      </TestFeature>
+
       <section className="journal-card">
         <h2>Repas</h2>
         <textarea
@@ -121,6 +131,25 @@ export function JournalPage() {
           placeholder="Ex : midi poulet riz, soir omelette et pain"
           aria-label="Ce que tu as mangé"
         />
+        <TestFeature id="coach">
+          <p className="journal-card__label">Au menu (reconnu dans ton texte, corrige en touchant)</p>
+          <div className="food-chips">
+            {FOODS.map((food) => {
+              const on = getDayFoods(entry).has(food.id)
+              return (
+                <button
+                  key={food.id}
+                  type="button"
+                  className={on ? 'food-chip food-chip--on' : 'food-chip'}
+                  aria-pressed={on}
+                  onClick={() => update({ foods: toggleFood(entry, food.id) })}
+                >
+                  {food.name}
+                </button>
+              )
+            })}
+          </div>
+        </TestFeature>
         <p className="journal-card__label">Assez de protéines ?</p>
         <div className="journal-choices">
           {PROTEIN_OPTIONS.map((option) => (

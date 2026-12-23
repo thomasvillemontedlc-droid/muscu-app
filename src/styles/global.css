@@ -5012,3 +5012,191 @@ body {
   color: var(--color-muted);
   font-size: 0.9rem;
 }
+
+/* Le bilan (CoachPage.jsx) et ses ajouts au journal. */
+.food-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.food-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 22px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.food-chip--on {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.coach-actions,
+.coach-findings,
+.coach-bars,
+.coach-trends,
+.coach-sources {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.coach-actions {
+  counter-reset: action;
+}
+
+.coach-actions li {
+  position: relative;
+  margin-bottom: 10px;
+  padding: 14px 14px 14px 52px;
+  border: 1px solid var(--color-feature-border);
+  border-radius: var(--radius);
+  background: var(--color-feature-bg);
+}
+
+.coach-actions li::before {
+  counter-increment: action;
+  content: counter(action);
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 26px;
+  border-radius: 13px;
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+}
+
+.coach-actions small {
+  display: block;
+  margin-top: 6px;
+  color: var(--color-muted);
+}
+
+.coach-missing {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.coach-finding {
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.coach-finding p {
+  margin: 0;
+}
+
+.coach-finding .coach-finding__title {
+  margin-bottom: 4px;
+  font-weight: 700;
+}
+
+.coach-finding summary {
+  min-height: 44px;
+  color: var(--color-secondary);
+  line-height: 44px;
+  cursor: pointer;
+}
+
+.coach-sources {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.coach-sources li {
+  padding: 8px 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.coach-sources a {
+  color: var(--color-secondary);
+}
+
+.coach-trust {
+  margin-left: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.coach-trust--high {
+  border-color: var(--color-accent-text);
+  color: var(--color-accent-text);
+}
+
+.coach-bars li {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr) 2.6em;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+
+.coach-bars strong {
+  text-align: right;
+}
+
+.coach-bars__track {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--color-surface-2);
+}
+
+.coach-bars__track > span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--color-primary);
+}
+
+/* Le repère de 10 séries, aux deux tiers d'une échelle de 15. */
+.coach-bars__track::after {
+  content: '';
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: 66.6%;
+  width: 2px;
+  background: var(--color-text);
+}
+
+.coach-trends li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.coach-trends strong {
+  flex: none;
+}
+
+.coach-trends--up strong {
+  color: var(--color-accent-text);
+}
+
+.coach-trends--down strong {
+  color: var(--color-danger);
+}
+
+.text-link {
+  display: inline-block;
+  color: var(--color-secondary);
+  line-height: 44px;
+}

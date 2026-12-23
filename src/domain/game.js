@@ -122,7 +122,7 @@ export function getWeekStreak(data, now = new Date()) {
 }
 
 // Machines d'assistance : plus de poids = plus facile, donc pas de record.
-const NO_RECORD_KEYS = new Set(['tractions-assistees-a-la-machine', 'dips-assistes-a-la-machine'])
+export const NO_RECORD_KEYS = new Set(['tractions-assistees-a-la-machine', 'dips-assistes-a-la-machine'])
 
 function getBest(entry, field) {
   return Math.max(0, ...getWorkSets(entry.sets).filter((s) => s.reps > 0).map((s) => s[field] ?? 0))

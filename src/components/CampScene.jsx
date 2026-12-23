@@ -1,35 +1,42 @@
-import { LOOT, RARITIES } from '../domain/camp.js'
+import { getStage, LOOT } from '../domain/camp.js'
 
-// Le camp dessiné en trois quarts : une
-// île, un bâtiment par domaine qui grandit avec son niveau, et les objets
-// trouvés dans les coffres. Purement visuel, voir domain/camp.js.
-const project = (gx, gy) => [180 + (gx - gy) * 14.2, 134 + (gx + gy) * 12.5]
-const points = (list) => list.map((p) => p.join(',')).join(' ')
-
-const SPOTS = { push: [-2.7, -0.7], pull: [-0.7, -2.7], legs: [2.4, -1.6], core: [-1.6, 2.4], sleep: [0.4, 0.4], food: [2.6, 2.2] }
-const LOOT_SPOTS = [
-  [1.2, 3.6], [3.6, 0.4], [-3.4, 1], [1, -3.6], [-3.6, -3.4], [3.8, 3.8],
-  [-0.2, 3.9], [3.9, -3.2], [-3.4, 3.6], [1.6, 1.6], [-1.2, -1], [1.2, -1.2],
+// Le camp en images 3D (scripts/camp/render.py) : une île, un bâtiment par
+// domaine qui change d'allure avec son niveau, et les objets des coffres.
+// Même projection que le rendu : caméra en diagonale, inclinée de 40°.
+const UNIT = 1200 / 13.8 // pixels par unité de la scène, dans ile.webp
+const TILT = (40 * Math.PI) / 180
+const project = (gx, gy) => [
+  600 + (gx - gy) * Math.SQRT1_2 * UNIT,
+  500 + (gx + gy) * Math.SQRT1_2 * Math.sin(TILT) * UNIT,
 ]
 
-function darken(hex, amount) {
-  const n = parseInt(hex.slice(1), 16)
-  const part = (v) => Math.round(v * (1 - amount)).toString(16).padStart(2, '0')
-  return `#${part(n >> 16)}${part((n >> 8) & 255)}${part(n & 255)}`
+const SPOTS = { push: [-3, -0.8], pull: [-0.6, -3], legs: [2.9, -1.8], core: [-1.5, 2.8], sleep: [0.3, 0.2], food: [3, 2.6] }
+const LOOT_SPOTS = [
+  [0.6, 3.1], [3.6, 0.4], [-3.4, 1.7], [1, -3.6], [-3, -3], [4.1, 3.9],
+  [-0.2, 3.9], [3.9, -3.2], [-3.1, 3.9], [1.9, 4], [-1.2, -1], [0.95, -1.2],
+]
+
+// Une image posée au sol. `size` et `aim` : cadrage du rendu (SPRITE ou LOOT,
+// et hauteur visée par la caméra). `scale` : un peu plus petit que le rendu,
+// pour que les bâtiments ne se cachent pas entre eux.
+function Sprite({ name, spot, size, aim, scale = 1 }) {
+  const [x, y] = project(...spot)
+  const width = size * scale * UNIT
+  return (
+    <image
+      href={`${import.meta.env.BASE_URL}camp/${name}.webp`}
+      x={x - width / 2}
+      y={y - aim * scale * Math.cos(TILT) * UNIT - width / 2}
+      width={width}
+      height={width}
+    />
+  )
 }
 
 function Building({ building, onSelect }) {
-  const [gx, gy] = SPOTS[building.id]
-  const s = Math.min(0.95, 0.62 + building.level * 0.05)
-  const [west, south, east] = [project(gx - s, gy + s), project(gx + s, gy + s), project(gx + s, gy - s)]
-  const north = project(gx - s, gy - s)
-  const [x, y] = project(gx, gy)
-  const height = 14 + Math.min(building.level, 10) * 5
-  const roof = 14 + Math.min(building.level, 10)
-  const up = ([px, py]) => [px, py - height]
-  const top = [x, y - height - roof]
+  const spot = SPOTS[building.id]
+  const [x, y] = project(...spot)
   const label = building.level ? `${building.name}, niveau ${building.level}` : `${building.name}, à construire`
-
   return (
     <g
       role="button"
@@ -37,27 +44,37 @@ function Building({ building, onSelect }) {
       aria-label={label}
       className="camp-scene__building"
       onClick={() => onSelect(building.id)}
-      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onSelect(building.id)}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return
+        e.preventDefault()
+        onSelect(building.id)
+      }}
     >
-      {building.level === 0 ? (
-        <>
-          <polygon points={points([north, east, south, west])} fill="#c9a26a" stroke="#fff" strokeOpacity="0.6" strokeDasharray="4 3" strokeWidth="2" />
-          <text x={x} y={y + 6} textAnchor="middle" fontSize="18" fontWeight="800" fill={darken(building.color, 0.35)}>+</text>
-        </>
-      ) : (
-        <>
-          <polygon points={points([west, south, up(south), up(west)])} fill="#e3d6bb" />
-          <polygon points={points([south, east, up(east), up(south)])} fill="#b9ab8e" />
-          <polygon points={points([up(west), up(south), top])} fill={building.color} />
-          <polygon points={points([up(south), up(east), top])} fill={darken(building.color, 0.3)} />
-          <circle cx={west[0]} cy={west[1] - height} r="10" fill="#0a0a0b" stroke="#fff" strokeWidth="2" />
-          <text x={west[0]} y={west[1] - height + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill="#fff">{building.level}</text>
-        </>
-      )}
+      {/* Zone à toucher : l'image entière déborderait sur ses voisins. */}
+      <circle cx={x} cy={y - 50} r="115" fill="transparent" />
+      <g pointerEvents="none">
+        <Sprite name={building.level ? `${building.id}-${getStage(building.level)}` : 'chantier'} spot={spot} size={4.4} aim={1.1} scale={0.88} />
+      </g>
+    </g>
+  )
+}
+
+// Nom, niveau et chantier prêt : dessinés après tout le reste, sinon les
+// bâtiments de devant les cachent.
+function BuildingLabel({ building }) {
+  const [x, y] = project(...SPOTS[building.id])
+  return (
+    <g pointerEvents="none" aria-hidden="true">
+      <rect x={x - 95} y={y + 72} width="190" height="50" rx="25" fill="#0a0a0b" fillOpacity="0.82" />
+      <text x={x} y={y + 109} textAnchor="middle" fontSize="35" fontWeight="700" fill="#fff">
+        {building.name} {building.level || ''}
+      </text>
       {building.ready && (
         <g className="camp-scene__ready">
-          <circle cx={x} cy={(building.level ? top[1] : y - 14) - 12} r="12" fill="#c6ff3d" stroke="#0a0a0b" strokeWidth="2" />
-          <text x={x} y={(building.level ? top[1] : y - 14) - 7} textAnchor="middle" fontSize="13">🔨</text>
+          <circle cx={x + 108} cy={y + 97} r="38" fill="#c6ff3d" stroke="#0a0a0b" strokeWidth="5" />
+          <text x={x + 108} y={y + 111} textAnchor="middle" fontSize="38">
+            🔨
+          </text>
         </g>
       )}
     </g>
@@ -65,35 +82,23 @@ function Building({ building, onSelect }) {
 }
 
 export function CampScene({ buildings, found, onSelect }) {
-  const edge = 4.7
-  const [north, east, south, west] = [project(-edge, -edge), project(edge, -edge), project(edge, edge), project(-edge, edge)]
-  const drop = ([px, py]) => [px, py + 18]
   const items = [
-    ...buildings.map((b) => ({ depth: SPOTS[b.id][0] + SPOTS[b.id][1], key: b.id, node: <Building building={b} onSelect={onSelect} /> })),
+    ...buildings.map((b) => ({ key: b.id, spot: SPOTS[b.id], node: <Building building={b} onSelect={onSelect} /> })),
     ...found.map((id) => {
-      const index = LOOT.findIndex((l) => l.id === id)
-      const spot = LOOT_SPOTS[index]
-      const [x, y] = project(...spot)
-      return {
-        depth: spot[0] + spot[1],
-        key: id,
-        node: (
-          <g>
-            <ellipse cx={x} cy={y + 2} rx="10" ry="4" fill={RARITIES[LOOT[index].rarity].color} opacity="0.7" />
-            <text x={x} y={y} textAnchor="middle" fontSize="18">{LOOT[index].icon}</text>
-          </g>
-        ),
-      }
+      const spot = LOOT_SPOTS[LOOT.findIndex((l) => l.id === id)]
+      return { key: id, spot, node: <g pointerEvents="none"><Sprite name={id} spot={spot} size={2.2} aim={0.5} /></g> }
     }),
-  ].sort((a, b) => a.depth - b.depth)
+    // Du fond vers l'avant, pour que les objets se recouvrent dans le bon ordre.
+  ].sort((a, b) => a.spot[0] + a.spot[1] - b.spot[0] - b.spot[1])
 
   return (
-    <svg className="camp-scene" viewBox="42 -12 276 292" role="group" aria-label="Ton camp">
-      <polygon points={points([west, south, drop(south), drop(west)])} fill="#b0773f" />
-      <polygon points={points([south, east, drop(east), drop(south)])} fill="#8a5a2c" />
-      <polygon points={points([north, east, south, west])} fill="#6fbf45" />
+    <svg className="camp-scene" viewBox="15 40 1170 900" role="group" aria-label="Ton camp">
+      <image href={`${import.meta.env.BASE_URL}camp/ile.webp`} width="1200" height="1000" />
       {items.map((item) => (
         <g key={item.key}>{item.node}</g>
+      ))}
+      {buildings.map((b) => (
+        <BuildingLabel key={b.id} building={b} />
       ))}
     </svg>
   )

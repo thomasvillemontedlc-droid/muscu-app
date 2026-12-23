@@ -12,9 +12,10 @@ export function SessionReward({ data, session }) {
   const bricks = getSessionBricks(session)
   return (
     <section className="session-reward">
-      <p className="session-reward__points">+{reward.points + reward.weekBonus} points</p>
+      <p className="session-reward__points">+{reward.points + reward.weekBonus + reward.questPoints} points</p>
       {reward.leveledUp && <p className="session-reward__event">⬆️ Niveau {reward.level.level} atteint</p>}
       {reward.weekWon && <p className="session-reward__event">🔥 {formatStreak(reward.week.streak)} : +{reward.weekBonus}</p>}
+      {reward.questPoints > 0 && <p className="session-reward__event">🎯 Quête terminée : +{reward.questPoints}</p>}
       {reward.records.length > 0 && (
         <ul className="session-reward__records">
           {reward.records.map((r) => (

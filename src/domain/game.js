@@ -1,8 +1,12 @@
 import { getExerciseUnit, isBodyweightExercise, resolveExerciseCanonicalKey } from './muscleGroups.js'
 import { getDayKey, getSleepMinutes } from './journal.js'
 import { getActiveProgramTemplateIds } from './program.js'
+import { getQuestPoints } from './quests.js'
 import { getSessionStatus } from './sessions.js'
 import { getWorkSets } from './setKinds.js'
+import { getWeekKey, isCounted } from './weeks.js'
+
+export { getWeekKey, isCounted }
 
 // Le jeu : points, niveaux, série de semaines, records. Tout est RECALCULÉ
 // depuis l'historique (rien à synchroniser, les séances passées comptent, et
@@ -15,12 +19,6 @@ export const POINTS = { sessionDone: 100, sessionPartial: 25, sleep: 10, meals: 
 // d'affilée, plafond 150. La régularité rapporte, mais se gagne dans le temps.
 function getWeekBonus(rank) {
   return Math.min(50 + 25 * (rank - 1), 150)
-}
-
-export function isCounted(session) {
-  if (session.phase === 'exercise' || session.phase === 'picking') return false
-  if (session.phase === 'finished' && !session.completedExerciseIds?.length) return false
-  return getSessionStatus(session) !== 'not-done'
 }
 
 export function getSessionPoints(session) {
@@ -42,7 +40,7 @@ export function getTotalPoints(data, now = new Date()) {
     bonus += getWeekBonus(rank)
     previous = week
   }
-  return sessions + journal + bonus
+  return sessions + journal + bonus + getQuestPoints(data, now)
 }
 
 // Niveau 1 à 0 point ; passer du niveau n au suivant coûte 200 + 50 × (n − 1)
@@ -56,15 +54,31 @@ export function getLevel(points) {
     level += 1
     needed += 50
   }
-  return { level, current: rest, needed }
+  return { level, title: TITLES.findLast(([from]) => level >= from)[1], current: rest, needed }
 }
 
-// Lundi de la semaine, en jour local ("2026-12-21").
-export function getWeekKey(date = new Date()) {
-  const d = new Date(date)
-  d.setHours(12, 0, 0, 0)
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
-  return getDayKey(d)
+// Titre porté à partir de chaque niveau.
+const TITLES = [
+  [1, 'Débutant'],
+  [3, 'Lancé'],
+  [6, 'Régulier'],
+  [10, 'Solide'],
+  [15, 'Athlète'],
+  [20, 'Vétéran'],
+  [30, 'Légende'],
+]
+
+// Plus longue suite de semaines réussies.
+export function getBestStreak(data, now = new Date()) {
+  let best = 0
+  let rank = 0
+  let previous = null
+  for (const week of getWonWeeks(data, now)) {
+    rank = previous === getPreviousWeekKey(week) ? rank + 1 : 1
+    best = Math.max(best, rank)
+    previous = week
+  }
+  return best
 }
 
 function getPreviousWeekKey(weekKey) {
@@ -169,11 +183,14 @@ export function getSessionReward(data, session) {
   const total = getTotalPoints(after, at)
   const points = getSessionPoints(session)
   const weekBonus = weekWon ? getWeekBonus(week.streak) : 0
+  // Quêtes terminées par cette séance.
+  const questPoints = getQuestPoints(after, at) - getQuestPoints(before, at)
   return {
     points,
     weekBonus,
+    questPoints,
     level: getLevel(total),
-    leveledUp: getLevel(total).level > getLevel(total - points - weekBonus).level,
+    leveledUp: getLevel(total).level > getLevel(total - points - weekBonus - questPoints).level,
     week,
     weekWon,
     records: getSessionRecords(data.sessions, session),

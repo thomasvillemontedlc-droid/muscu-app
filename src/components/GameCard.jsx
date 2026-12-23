@@ -6,7 +6,7 @@ export function LevelBar({ level }) {
   return (
     <div className="level-bar">
       <div className="level-bar__header">
-        <span className="level-bar__level">Niveau {level.level}</span>
+        <span className="level-bar__level">Niveau {level.level} · {level.title}</span>
         <span>
           {level.current} / {level.needed} points
         </span>

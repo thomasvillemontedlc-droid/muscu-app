@@ -24,18 +24,18 @@ export const RARITIES = [
 ]
 
 export const LOOT = [
-  { id: 'lanternes', name: 'Lanternes', icon: '🏮', rarity: 0 },
-  { id: 'banc', name: 'Banc en bois', icon: '🪑', rarity: 0 },
-  { id: 'feu', name: 'Feu de camp', icon: '🔥', rarity: 0 },
-  { id: 'tente', name: 'Tente', icon: '⛺', rarity: 0 },
-  { id: 'cerisier', name: 'Cerisier', icon: '🌸', rarity: 1 },
-  { id: 'fontaine', name: 'Fontaine', icon: '⛲', rarity: 1 },
-  { id: 'haltere', name: 'Haltère géant', icon: '🏋️', rarity: 1 },
-  { id: 'renard', name: 'Renard coureur', icon: '🦊', rarity: 2 },
-  { id: 'hibou', name: 'Hibou du repos', icon: '🦉', rarity: 2 },
-  { id: 'gorille', name: 'Gorille gardien', icon: '🦍', rarity: 2 },
-  { id: 'couronne', name: "Couronne d'acier", icon: '👑', rarity: 3 },
-  { id: 'dragon', name: 'Dragon du camp', icon: '🐉', rarity: 3 },
+  { id: 'lanternes', name: 'Lanternes', rarity: 0 },
+  { id: 'banc', name: 'Banc en bois', rarity: 0 },
+  { id: 'feu', name: 'Feu de camp', rarity: 0 },
+  { id: 'tente', name: 'Tente', rarity: 0 },
+  { id: 'cerisier', name: 'Cerisier', rarity: 1 },
+  { id: 'fontaine', name: 'Fontaine', rarity: 1 },
+  { id: 'haltere', name: 'Haltère géant', rarity: 1 },
+  { id: 'renard', name: 'Renard coureur', rarity: 2 },
+  { id: 'hibou', name: 'Hibou du repos', rarity: 2 },
+  { id: 'gorille', name: 'Gorille gardien', rarity: 2 },
+  { id: 'couronne', name: "Couronne d'acier", rarity: 3 },
+  { id: 'dragon', name: 'Dragon du camp', rarity: 3 },
 ]
 
 // Briques gagnées par une séance : une par exercice terminé et par bâtiment
@@ -116,6 +116,13 @@ export function openChest(data, now = new Date(), rng = Math.random) {
     data: { ...data, camp: { ...data.camp, opened: [...(data.camp?.opened ?? []), week], found: [...found, loot.id] } },
     loot,
   }
+}
+
+// Allure d'un bâtiment (public/camp/<id>-<allure>.webp) : change aux niveaux
+// 3 et 6. 0 = pas encore construit.
+export function getStage(level) {
+  if (level === 0) return 0
+  return level >= 6 ? 3 : level >= 3 ? 2 : 1
 }
 
 // Ce qui attend l'utilisateur dans le camp (pastille de l'accueil).

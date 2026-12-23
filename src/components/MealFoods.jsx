@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { detectFoods, FOODS, getDayFoods, toggleFood } from '../domain/foods.js'
 import {
   addMealItem,
@@ -217,40 +217,41 @@ export function MealFoods({ data, setData, dayKey }) {
         <summary>Choisir par famille</summary>
         <p className="journal-card__hint">En vert : au menu du jour.</p>
       <div className="food-chips">
+        {/* Le tiroir s'ouvre juste sous la famille touchée. */}
         {FOODS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className={`food-chip${dayFoods.has(f.id) ? ' food-chip--on' : ''}${f.id === family ? ' food-chip--open' : ''}`}
-            aria-expanded={f.id === family}
-            onClick={() => setFamily(f.id === family ? null : f.id)}
-          >
-            {f.name}
-          </button>
-        ))}
-      </div>
-      {opened && (
-        <div className="food-family">
-          <h3>{opened.name}</h3>
-          {!inItems(opened.id) && (
+          <Fragment key={f.id}>
             <button
               type="button"
-              className="food-chip"
-              onClick={() =>
-                setData((current) => ({
-                  ...current,
-                  journal: updateJournalDay(current.journal, dayKey, {
-                    foods: toggleFood(current.journal?.[dayKey], opened.id),
-                  }),
-                }))
-              }
+              className={`food-chip${dayFoods.has(f.id) ? ' food-chip--on' : ''}${f.id === family ? ' food-chip--open' : ''}`}
+              aria-expanded={f.id === family}
+              onClick={() => setFamily(f.id === family ? null : f.id)}
             >
-              {dayFoods.has(opened.id) ? 'Retirer du menu' : 'Au menu, sans préciser'}
+              {f.name}
             </button>
-          )}
-          <FoodList data={data} foods={allFoods.filter((f) => f.family === opened.id)} onPick={pick} />
-        </div>
-      )}
+            {f === opened && (
+              <div className="food-family" role="region" aria-label={opened.name}>
+                {!inItems(opened.id) && (
+                  <button
+                    type="button"
+                    className="food-chip"
+                    onClick={() =>
+                      setData((current) => ({
+                        ...current,
+                        journal: updateJournalDay(current.journal, dayKey, {
+                          foods: toggleFood(current.journal?.[dayKey], opened.id),
+                        }),
+                      }))
+                    }
+                  >
+                    {dayFoods.has(opened.id) ? 'Retirer du menu' : 'Au menu, sans préciser'}
+                  </button>
+                )}
+                <FoodList data={data} foods={allFoods.filter((f) => f.family === opened.id)} onPick={pick} />
+              </div>
+            )}
+          </Fragment>
+        ))}
+      </div>
       <p className="journal-card__hint">
         Protéines : table Ciqual 2025 de l&apos;Anses. Les portions (cuites) sont des estimations adaptées à ta taille et
         ton poids. Corrige-les : l&apos;app retient la tienne.

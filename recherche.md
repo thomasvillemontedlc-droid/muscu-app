@@ -35,7 +35,28 @@ Faite le 23 décembre 2026. Elle alimente `src/domain/coach.js` (les règles) et
 ## Quiz du repos (`src/domain/quiz.js`)
 
 Le rôle de chaque muscle vient des fiches StatPearls du NCBI : [Pectoraux](https://www.ncbi.nlm.nih.gov/books/NBK545241/), [Dorsaux](https://www.ncbi.nlm.nih.gov/books/NBK448120/), [Trapèzes](https://www.ncbi.nlm.nih.gov/books/NBK482410/), [Deltoïdes](https://www.ncbi.nlm.nih.gov/books/NBK537056/), [Biceps](https://www.ncbi.nlm.nih.gov/books/NBK519538/), [Triceps](https://www.ncbi.nlm.nih.gov/books/NBK554420/), [Brachial](https://www.ncbi.nlm.nih.gov/books/NBK551630/), [Avant-bras](https://www.ncbi.nlm.nih.gov/books/NBK536975/), [Abdominaux](https://www.ncbi.nlm.nih.gov/books/NBK470334/), [Bas du dos](https://www.ncbi.nlm.nih.gov/books/NBK557616/), [Cuisse](https://www.ncbi.nlm.nih.gov/books/NBK482445/), [Ischio-jambiers](https://www.ncbi.nlm.nih.gov/books/NBK546688/), [Grand fessier](https://www.ncbi.nlm.nih.gov/books/NBK538193/), [Moyen fessier](https://www.ncbi.nlm.nih.gov/books/NBK557509/), [Mollets](https://www.ncbi.nlm.nih.gov/books/NBK459362/).
-Les muscles visés par exercice viennent de la base de l'app, pas d'une étude. Les délais de révision (4, 14, 45, 120 jours) sont un choix de l'app.
+Fiches ajoutées : [triceps](https://www.ncbi.nlm.nih.gov/books/NBK536996/), [coiffe des rotateurs](https://www.ncbi.nlm.nih.gov/books/NBK441844/).
+Les muscles visés par exercice viennent de la base de l'app, pas d'une étude.
+
+Questions de technique et de santé :
+
+| Question | Ce que dit la source | Confiance | Source |
+|---|---|---|---|
+| triceps2022 | Extensions bras au-dessus de la tête : environ 1,4 fois plus de volume du triceps que bras le long du corps. Petit essai. | moyen | [Maeo et coll., 2022](https://pubmed.ncbi.nlm.nih.gov/35819335/) |
+| ischios2021 | Leg curl assis : +14 % de volume des ischio-jambiers, contre +9 % allongé. Petit essai. | moyen | [Maeo et coll., 2021](https://pubmed.ncbi.nlm.nih.gov/33009197/) |
+| mollets2023 | Mollets debout : les jumeaux grossissent nettement plus qu'assis. Même résultat pour le soléaire. Petit essai. | moyen | [Kinoshita et coll., 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10753835) |
+| excentrique2017 | Montée et descente font toutes les deux grossir le muscle. Léger avantage à la descente, non significatif. | moyen | [Schoenfeld et coll., 2017 (excentrique)](https://pubmed.ncbi.nlm.nih.gov/28486337/) |
+| explosivite2016 | L'explosivité est la capacité à augmenter la force le plus vite possible. Elle s'entraîne. | solide | [Maffiuletti et coll., 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4875063/) |
+| courbatures2018 | Les courbatures viennent d'efforts freinés ou inhabituels, avec un pic dans les jours qui suivent. | solide | [Hotfiel et coll., 2018](https://pubmed.ncbi.nlm.nih.gov/30537791/) |
+| souffle1995 | À la presse, souffler lentement fait beaucoup moins monter la tension que bloquer sa respiration. | moyen | [Narloch et Brandstater, 1995](https://pubmed.ncbi.nlm.nih.gov/7741618/) |
+| blessures2018 | Les programmes de force réduisent nettement les blessures chez des sportifs de 12 à 40 ans. | moyen | [Lauersen et coll., 2018 (6 essais)](https://pubmed.ncbi.nlm.nih.gov/30131332/) |
+| squat2013 | Le squat profond n'abîme pas le genou si la technique est bonne et la charge progressive. Escamilla, 2001, préfère la parallèle. | débattu | [Hartmann et coll., 2013](https://pubmed.ncbi.nlm.nih.gov/23821469/) |
+| dos2019 | Lombalgie commune : l'activité physique est le traitement principal et limite les récidives. | solide | [Haute Autorité de santé, 2019](https://www.has-sante.fr/jcms/c_2961499/fr/lombalgie-commune) |
+| marche2024 | Programme de marche avec un kiné : 208 jours avant la récidive du mal de dos, contre 112 sans programme. | moyen | [Essai WalkBack, The Lancet, 2024](https://pubmed.ncbi.nlm.nih.gov/38908392/) |
+| alerteDos | Perte de force ou troubles pour uriner ou aller à la selle : urgence. | solide | [Vidal, lombalgie aiguë](https://www.vidal.fr/recommandations/2699/lombalgie_aigue/la_maladie) |
+| oms2020 | Adultes : 150 à 300 minutes d'activité modérée par semaine et du renforcement au moins 2 jours. | solide | [Organisation mondiale de la santé, 2020](https://www.who.int/europe/fr/publications/i/item/9789240014886) |
+
+ Les délais de révision (4, 14, 45, 120 jours) sont un choix de l'app.
 
 ## Ce qui est inventé par l'app (pas de la science)
 

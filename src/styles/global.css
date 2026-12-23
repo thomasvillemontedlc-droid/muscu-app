@@ -6006,15 +6006,31 @@ circle.pulley-guide__body {
   border: 2px solid var(--color-accent-text);
 }
 
-.challenge-ios {
-  margin: 12px 0;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--color-surface-2);
+.challenge-received__promise {
+  margin: 10px 0 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  text-align: center;
 }
 
-.challenge-ios p {
-  margin: 0 0 10px;
+.challenge-link {
+  display: block;
+  width: 100%;
+  min-height: var(--touch-min);
+  margin-top: 6px;
+  border: none;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: underline;
+}
+
+.challenge-steps {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 16px;
+  padding-left: 1.4rem;
 }
 
 .page .challenge-card__title {
@@ -6095,4 +6111,14 @@ circle.pulley-guide__body {
 
 .challenge-new {
   margin-top: 0;
+}
+
+/* Tiroir d'une famille d'aliments : une ligne entière, sous son bouton. */
+.food-chips > .food-family {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0 0 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--color-surface-2);
 }

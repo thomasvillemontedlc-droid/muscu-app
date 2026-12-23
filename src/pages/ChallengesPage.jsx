@@ -34,6 +34,8 @@ const NOTICES = {
 // BASE_URL est relatif (« ./ ») : à résoudre depuis la page.
 const getBaseUrl = () => new URL(import.meta.env.BASE_URL, window.location.href.split('#')[0]).href
 
+const isEnded = (challenge) => getStatus(challenge, 0) === 'over'
+
 // Défis entre amis par lien. Règles et format du lien dans domain/challenges.js.
 export function ChallengesPage() {
   const { search } = useLocation()
@@ -48,6 +50,7 @@ function Challenges({ search }) {
   const [toRemove, setToRemove] = useState(null)
   const [name, setName] = useState(data.settings?.firstName ?? '')
   const challenges = getChallenges(data)
+  const inviting = received && !isEnded(received.challenge) && !challenges.some((c) => c.id === received.challenge.id)
 
   async function send(text) {
     setNotice(NOTICES[await shareText(text)] ?? null)
@@ -93,39 +96,44 @@ function Challenges({ search }) {
           onName={setName}
           onAccept={() => handleAccept(received)}
           onScore={() => handleScore(received)}
-          onCopy={async () => setNotice((await copyText(`${getBaseUrl()}#/defis${search}`)) === 'copied' ? "Défi copié. Ouvre l'app et colle-le ici, dans Défis." : NOTICES.failed)}
+          onCopy={async () => setNotice((await copyText(`${getBaseUrl()}#/defis${search}`)) === 'copied' ? "Défi copié. Ouvre maintenant l'app." : NOTICES.failed)}
         />
       )}
 
-      {challenges.map((challenge) => (
-        <ChallengeCard
-          key={challenge.id}
-          data={data}
-          challenge={challenge}
-          onInvite={() => send(buildInvite(challenge, getBaseUrl()))}
-          onScore={() =>
-            send(buildResult(challenge, data.settings?.firstName || 'Un ami', getMyScore(data, challenge), getBaseUrl()))
-          }
-          onRemove={() => setToRemove(challenge)}
-        />
-      ))}
+      {/* Invitation à l'écran : rien d'autre, pour ne pas perdre la personne. */}
+      {!inviting && (
+        <>
+          {challenges.map((challenge) => (
+            <ChallengeCard
+              key={challenge.id}
+              data={data}
+              challenge={challenge}
+              onInvite={() => send(buildInvite(challenge, getBaseUrl()))}
+              onScore={() =>
+                send(buildResult(challenge, data.settings?.firstName || 'Un ami', getMyScore(data, challenge), getBaseUrl()))
+              }
+              onRemove={() => setToRemove(challenge)}
+            />
+          ))}
 
-      <NewChallenge name={name} onName={setName} onCreate={handleCreate} open={challenges.length === 0 && !received} />
+          <NewChallenge name={name} onName={setName} onCreate={handleCreate} open={challenges.length === 0 && !received} />
 
-      <section className="journal-card">
-        <h2>Tu as reçu un message ?</h2>
-        <PasteField
-          onReceive={(found) => {
-            setReceived(found)
-            setNotice(null)
-            window.scrollTo({ top: 0 })
-          }}
-        />
-      </section>
-      <p className="journal-card__hint">
-        Pas de compte : chacun compte sur son téléphone et envoie son score par message. Le lien contient le défi, ton
-        prénom et ton score, rien d&apos;autre.
-      </p>
+          <section className="journal-card">
+            <h2>Tu as reçu un message ?</h2>
+            <PasteField
+              onReceive={(found) => {
+                setReceived(found)
+                setNotice(null)
+                window.scrollTo({ top: 0 })
+              }}
+            />
+          </section>
+          <p className="journal-card__hint">
+            Pas de compte : chacun compte sur son téléphone et envoie son score par message. Le lien contient le défi, ton
+            prénom et ton score, rien d&apos;autre.
+          </p>
+        </>
+      )}
 
       <ConfirmDialog
         open={toRemove != null}
@@ -171,7 +179,15 @@ function Received({ data, received, name, onName, onAccept, onScore, onCopy }) {
       </section>
     )
   }
-  const ended = getStatus(challenge, 0) === 'over'
+  return <Invitation challenge={challenge} name={name} onName={onName} onAccept={onAccept} onCopy={onCopy} />
+}
+
+// Premier écran vu par un ami invité : un seul chemin, relever le défi. Le cas
+// de l'app déjà installée sur iPhone reste derrière un lien.
+function Invitation({ challenge, name, onName, onAccept, onCopy }) {
+  const [hasApp, setHasApp] = useState(false)
+  const [missing, setMissing] = useState(false)
+  const ended = isEnded(challenge)
   return (
     <section className="journal-card challenge-received">
       <h2>{challenge.from} te défie</h2>
@@ -179,23 +195,30 @@ function Received({ data, received, name, onName, onAccept, onScore, onCopy }) {
         {getType(challenge.type).icon} {getChallengeTitle(challenge)}
       </p>
       <p className="journal-card__hint">{ended ? 'Ce défi est terminé.' : formatPeriod(challenge)}</p>
-      {!ended && isIosBrowser() && (
-        <div className="challenge-ios">
-          <p>
-            <strong>Tu as l&apos;app sur ton écran d&apos;accueil ?</strong> Elle ne voit pas ce que tu fais ici. Copie le
-            défi, ouvre l&apos;app, puis colle-le dans Défis.
-          </p>
-          <BigButton variant="secondary" onClick={onCopy}>
-            Copier le défi
-          </BigButton>
-        </div>
-      )}
-      {!ended && (
+      {!ended && !hasApp && (
         <>
           <NameField value={name} onChange={onName} />
-          <BigButton onClick={onAccept} disabled={!cleanName(name)}>
-            Relever le défi
-          </BigButton>
+          {missing && !cleanName(name) && <p role="alert">Écris ton prénom pour relever le défi.</p>}
+          <BigButton onClick={() => (cleanName(name) ? onAccept() : setMissing(true))}>Relever le défi</BigButton>
+          <p className="challenge-received__promise">Gratuit, sans compte.</p>
+          {isIosBrowser() && (
+            <button type="button" className="challenge-link" onClick={() => setHasApp(true)}>
+              J&apos;ai déjà l&apos;app sur mon écran d&apos;accueil
+            </button>
+          )}
+        </>
+      )}
+      {!ended && hasApp && (
+        <>
+          <ol className="challenge-steps">
+            <li>Copie le défi avec le bouton.</li>
+            <li>Ouvre l&apos;app depuis ton écran d&apos;accueil.</li>
+            <li>Va dans « Défis entre amis » et colle-le.</li>
+          </ol>
+          <BigButton onClick={onCopy}>Copier le défi</BigButton>
+          <button type="button" className="challenge-link" onClick={() => setHasApp(false)}>
+            Retour
+          </button>
         </>
       )}
     </section>
@@ -321,6 +344,7 @@ function PasteField({ onReceive }) {
       <span>Colle ici le message entier, défi ou score.</span>
       <textarea
         rows={2}
+        placeholder="Appui long ici, puis Coller"
         value={text}
         onChange={(e) => {
           const found = parseShared(e.target.value)

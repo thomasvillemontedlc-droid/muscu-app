@@ -81,6 +81,18 @@ const ROLES = {
   abducteurs: ['Le moyen fessier écarte la jambe sur le côté.', "Le moyen fessier ramène la jambe vers l'intérieur.", "Il écarte la jambe. Les adducteurs la ramènent vers l'intérieur.", 'NBK557509'],
 }
 
+// Détails d'anatomie et de technique, liés aux muscles visés par l'exercice :
+// [muscle, source (sources.js ou fiche StatPearls), vrai, faux, explication].
+const FACTS = {
+  'triceps-faisceaux': ['triceps', 'NBK536996', 'Le triceps a trois faisceaux : long, latéral (extérieur) et médial (intérieur).', "Le triceps n'a que deux faisceaux : un intérieur et un extérieur.", "Trois : long, latéral et médial. C'est de là que vient son nom."],
+  'triceps-omoplate': ['triceps', 'NBK536996', "Le long faisceau du triceps s'attache sur l'omoplate.", "Les trois faisceaux du triceps s'attachent tous sur l'os du bras.", "Seul le long part de l'omoplate. Les deux autres partent de l'os du bras."],
+  'triceps-bras-leve': ['triceps', 'triceps2022', 'Bras au-dessus de la tête, le triceps a plus grossi que bras le long du corps, dans un essai.', 'Il est prouvé que la position du bras ne change rien pour le triceps.', "Environ 1,4 fois plus de gain bras levés dans cet essai. Un autre, plus ancien, n'a pas vu de différence."],
+  'ischios-assis': ['ischio-jambiers', 'ischios2021', "Au leg curl, la version assise a plus développé l'arrière des cuisses que la version allongée, dans un essai.", "Il est prouvé que le leg curl allongé développe plus l'arrière des cuisses que l'assis.", 'Plus 14 % de volume assis, contre 9 % allongé. Assis, le muscle travaille plus étiré.'],
+  'mollets-debout': ['mollets', 'mollets2023', 'Mollets debout, jambes tendues : les jumeaux grossissent plus que mollets assis.', 'Mollets assis ou debout : les jumeaux grossissent pareil.', "Dans un essai de 12 semaines, l'écart est net pour les jumeaux. Pour le soléaire, dessous, pas de différence."],
+  coiffe: ['deltoides', 'NBK441844', "La coiffe des rotateurs, ce sont quatre petits muscles qui stabilisent l'épaule.", "La coiffe des rotateurs est un os de l'épaule.", "Ces quatre muscles gardent la tête de l'os du bras bien centrée quand tu bouges."],
+  'squat-genoux': ['quadriceps', 'squat2013', "Bien exécuté et sur un genou sain, le squat profond n'est pas forcément mauvais.", 'Le squat profond abîme forcément les genoux.', "Une revue juge cette crainte infondée si la technique est bonne et la charge progressive. Une autre, plus ancienne, préfère s'arrêter cuisses à l'horizontale."],
+}
+
 // Conseils : [source (sources.js), vrai, faux, explication].
 const ADVICE = {
   regularite: ['acsm2026', 'Être régulier compte plus que trouver le programme parfait.', "Sans programme parfait, on ne progresse pas.", 'Le plus gros gain vient de la régularité.'],
@@ -97,6 +109,17 @@ const ADVICE = {
   feculents: ['pnns2019', 'Un féculent complet par jour fait partie des repères officiels.', 'Les repères officiels conseillent de supprimer les féculents.', 'Pain complet, pâtes ou riz complets : un par jour est conseillé.'],
   ressenti: ['ressenti2016', "Ton ressenti est un bon indicateur de ta charge d'entraînement.", 'Le ressenti ne vaut rien, seules les mesures comptent.', "Chez des sportifs, le ressenti suit la charge mieux que les mesures courantes. Pas étudié en salle de musculation."],
   etirements: ['etirements2021', "S'étirer après la séance n'enlève pas vraiment les courbatures.", "S'étirer après la séance évite les courbatures.", "Pas d'effet visible sur les courbatures. Rien n'empêche de s'étirer si ça te fait du bien."],
+  concentrique: ['excentrique2017', 'Quand tu montes la charge, le muscle se raccourcit : phase concentrique.', 'La phase concentrique, c\'est quand tu freines la descente.', "Concentrique : tu pousses ou tu tires, le muscle se raccourcit. Freiner la descente, c'est l'excentrique."],
+  excentrique: ['excentrique2017', 'La descente contrôlée fait aussi grossir le muscle.', 'Seule la montée de la charge fait grossir le muscle.', 'Montée et descente marchent toutes les deux. Freine la charge au lieu de la lâcher.'],
+  explosivite: ['explosivite2016', "L'explosivité, c'est produire de la force le plus vite possible.", "L'explosivité, c'est tenir un effort le plus longtemps possible.", "C'est la vitesse à laquelle la force monte. Elle se travaille. Tenir longtemps, c'est l'endurance."],
+  courbatures: ['courbatures2018', 'Les courbatures sont souvent au plus fort 1 à 3 jours après la séance.', "Les courbatures viennent de l'acide lactique resté dans le muscle.", "Elles viennent surtout de petites lésions, après un effort inhabituel ou freiné. L'acide lactique est parti bien avant."],
+  souffle: ['souffle1995', 'Souffler pendant la poussée fait moins monter la tension que bloquer sa respiration.', 'Bloquer sa respiration fait baisser la tension pendant une charge lourde.', 'Bloquer aide à gainer le tronc, mais la tension grimpe plus. Tension ou cœur fragile : demande à ton médecin.', true],
+  blessures: ['blessures2018', 'Dans les études sur des sportifs, la musculation réduit les blessures.', 'Dans les études sur des sportifs, la musculation augmente les blessures.', "Six essais, chez des 12 à 40 ans : nettement moins de blessures avec un programme de force encadré."],
+  dos: ['dos2019', 'Mal au bas du dos sans signe grave : bouger est conseillé.', "Mal au bas du dos : il faut rester au lit jusqu'à ce que ça passe.", "L'activité physique est le traitement principal et limite les récidives. Adapte à ta douleur.", true],
+  marche: ['marche2024', 'Marcher régulièrement peut retarder le retour du mal de dos.', 'Après un mal de dos, marcher le fait revenir plus vite.', 'Dans un essai sur 701 personnes, avec un kiné : 208 jours avant la récidive, contre 112 sans programme.', true],
+  alerte: ['alerteDos', "Mal de dos avec une jambe qui perd sa force : il faut consulter en urgence.", 'Mal de dos avec une jambe qui perd sa force : inutile de consulter, ça passe tout seul.', "Perte de force dans une jambe, ou problème pour uriner ou aller à la selle : c'est une urgence.", true],
+  renforcement: ['oms2020', "L'OMS conseille du renforcement musculaire au moins 2 jours par semaine.", "L'OMS ne conseille que le cardio, pas le renforcement musculaire.", 'Au moins 2 jours de renforcement, plus 150 à 300 minutes par semaine de cardio modéré.'],
+  bienfaits: ['oms2020', "Bouger régulièrement peut aussi réduire l'anxiété et les symptômes de dépression.", "Le sport agit sur le corps, pas sur le moral.", "L'OMS cite aussi la prévention des maladies du cœur, du diabète de type 2 et de cancers."],
   course: ['course2022', 'On peut courir et faire de la musculation sans perdre ses gains de muscle.', 'Courir empêche de prendre du muscle.', 'Les deux sont compatibles, pour le muscle comme pour la force maximale.'],
 }
 
@@ -115,6 +138,8 @@ const list = (muscles) => {
   const names = muscles.map((m) => NAMES[m])
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} et ${names.at(-1)}` : names[0]
 }
+
+const getSourceLabel = (id) => SOURCES[id]?.label ?? `StatPearls, fiche ${id}`
 
 export function getExerciseCards(exerciseName) {
   const key = resolveExerciseCanonicalKey(exerciseName)
@@ -143,18 +168,22 @@ export function getExerciseCards(exerciseName) {
   }
   for (const muscle of new Set([...primary, ...secondary].map((m) => (m === 'abdos-bas' ? 'abdos-haut' : m)))) {
     const [yes, no, roleWhy, ref] = ROLES[muscle]
-    cards.push({ id: `role:${muscle}`, yes, no, why: roleWhy, source: `StatPearls, fiche ${ref}` })
+    cards.push({ id: `role:${muscle}`, yes, no, why: roleWhy, source: getSourceLabel(ref) })
+  }
+  for (const [id, [muscle, source, yes, no, factWhy]] of Object.entries(FACTS)) {
+    if (primary.includes(muscle)) cards.push({ id: `detail:${id}`, yes, no, why: factWhy, source: getSourceLabel(source) })
   }
   return cards
 }
 
 export function getAdviceCards() {
-  return Object.entries(ADVICE).map(([id, [source, yes, no, why]]) => ({
+  return Object.entries(ADVICE).map(([id, [source, yes, no, why, health]]) => ({
     id: `conseil:${id}`,
     yes,
     no,
     why,
-    source: SOURCES[source].label,
+    // Santé : rappeler que ça ne remplace pas un avis.
+    source: `${getSourceLabel(source)}${health ? '. Repère général, pas un avis médical' : ''}`,
   }))
 }
 

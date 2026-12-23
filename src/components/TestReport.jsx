@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAppDataContext } from '../hooks/AppDataContext.jsx'
 import { buildTestReport } from '../domain/testReport.js'
+import { shareText } from '../lib/shareText.js'
 import { BigButton } from './BigButton.jsx'
 
 // Rien ne part tout seul : la personne lit le texte, puis choisit elle-même à
@@ -12,22 +13,13 @@ export function TestReport() {
   const report = buildTestReport(data, comment)
 
   async function handleSend() {
-    setNotice(null)
-    if (navigator.share) {
-      try {
-        await navigator.share({ text: report })
-        return
-      } catch (error) {
-        // Partage refermé par la personne : rien à signaler.
-        if (error.name === 'AbortError') return
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(report)
-      setNotice('Bilan copié. Colle-le dans un message.')
-    } catch {
-      setNotice("L'envoi n'a pas marché. Sélectionne le texte ci-dessus et copie-le.")
-    }
+    const result = await shareText(report)
+    setNotice(
+      {
+        copied: 'Bilan copié. Colle-le dans un message.',
+        failed: "L'envoi n'a pas marché. Sélectionne le texte ci-dessus et copie-le.",
+      }[result] ?? null,
+    )
   }
 
   return (

@@ -287,8 +287,9 @@ input[type='number']:focus {
 /* Icône soleil/lune fixe en haut à droite, visible sur tout écran (voir
    App.jsx : rendue hors des <Routes>, comme .bottom-nav). safe-area-inset
    pour ne pas passer sous une encoche/île dynamique. */
+/* Défile avec la page : fixe, il couvrait ce qu'on est en train de lire. */
 .theme-toggle-button {
-  position: fixed;
+  position: absolute;
   top: calc(env(safe-area-inset-top) + 12px);
   right: 12px;
   z-index: 10;
@@ -5978,4 +5979,120 @@ circle.pulley-guide__body {
 
 .profile-card .profile-fields {
   margin-top: 10px;
+}
+
+/* Défis entre amis (ChallengesPage.jsx). */
+.challenge-notice {
+  margin: 0 0 14px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--color-surface-2);
+}
+
+.challenge-field {
+  display: block;
+  margin: 12px 0;
+}
+
+.challenge-field > span,
+.challenge-field > small {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.challenge-received {
+  border: 2px solid var(--color-accent-text);
+}
+
+.challenge-ios {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--color-surface-2);
+}
+
+.challenge-ios p {
+  margin: 0 0 10px;
+}
+
+.page .challenge-card__title {
+  margin: 0 0 4px;
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.challenge-card__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: -8px -8px 0 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.challenge-card--won .challenge-card__status span {
+  color: var(--color-accent-text);
+  font-weight: 700;
+}
+
+.challenge-card__status button {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+}
+
+.challenge-ranking {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.challenge-ranking li {
+  display: grid;
+  grid-template-columns: minmax(0, 5.5rem) 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.challenge-ranking li > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.challenge-ranking__me {
+  font-weight: 700;
+}
+
+.challenge-ranking__track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+
+.challenge-ranking__track span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.challenge-card__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+
+.challenge-new {
+  margin-top: 0;
 }

@@ -28,8 +28,7 @@ function MoonIcon() {
   )
 }
 
-// Bascule sombre/clair en permanence à l'écran (en haut à droite, au-dessus
-// de tout écran) : un accès plus rapide que le réglage complet (avec
+// Bascule sombre/clair en haut à droite de chaque page : un accès plus rapide que le réglage complet (avec
 // l'option "suivre le système") dans Réglages > Apparence. Le libellé
 // accessible et l'icône montrent la destination du tap, pas l'état actuel.
 export function ThemeToggleButton() {

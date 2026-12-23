@@ -7,7 +7,7 @@ import { shiftDayKey } from './journal.js'
 export const FOODS = [
   { id: 'vegetables', name: 'Légumes', words: 'legumes?(?! secs?)|salade|tomates?|carottes?|courgettes?|brocolis?|haricots verts|epinards?|poivrons?|concombres?|choux?|aubergines?|poireaux?|champignons?|ratatouille|soupe' },
   { id: 'fruits', name: 'Fruits', words: 'fruits?(?! (secs?|de mer|a coque))|pommes?(?!s? de terre)|bananes?|oranges?|clementines?|poires?|fraises?|kiwis?|raisins?|avocats?' },
-  { id: 'poultry', name: 'Poulet, volaille', words: 'poulets?|dindes?|volailles?|canard|escalopes? de (dinde|poulet)' },
+  { id: 'poultry', name: 'Poulet, volaille', words: 'poulets?|dindes?|volailles?|canard|escalopes?(?! (de|d.) ?(veau|porc|boeuf|saumon|thon|foie|soja|tofu|espadon))|milanaises?' },
   { id: 'pulses', name: 'Légumes secs', words: 'legumes? secs?|lentilles?|pois chiches?|pois casses?|haricots (rouges|blancs|noirs)|houmous|chili|dhal|dal|falafels?|flageolets?' },
   { id: 'grains', name: 'Céréales complètes', words: "complete?s?|flocons? d.avoine|avoine|porridge|quinoa|sarrasin|boulgour|pain de seigle" },
   { id: 'nuts', name: 'Noix, amandes', words: 'noix(?! de (coco|muscade))|amandes?|noisettes?|cacahuetes?|pistaches?|cajou|fruits a coque' },

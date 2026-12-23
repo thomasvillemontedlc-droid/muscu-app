@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { FOODS, getDayFoods, toggleFood } from '../domain/foods.js'
+import { detectFoods, FOODS, getDayFoods, toggleFood } from '../domain/foods.js'
 import {
   addMealItem,
   completeMealText,
@@ -141,6 +141,8 @@ function CustomFood({ name, onAdd }) {
 export function MealText({ data, setData, dayKey, suggest }) {
   const text = data.journal?.[dayKey]?.meals ?? ''
   const foods = suggest ? suggestFromText(getAllFoods(data), text) : []
+  const detected = suggest ? detectFoods(text) : []
+  const recognized = FOODS.filter((f) => detected.includes(f.id)).map((f) => f.name.toLowerCase())
   const save = (current, meals) => ({ ...current, journal: updateJournalDay(current.journal, dayKey, { meals }) })
   return (
     <>
@@ -151,6 +153,9 @@ export function MealText({ data, setData, dayKey, suggest }) {
         placeholder="Ex : midi poulet riz, soir omelette et pain"
         aria-label="Ce que tu as mangé"
       />
+      {recognized.length > 0 && (
+        <p className="journal-card__hint">Reconnu dans ton texte : {recognized.join(', ')}. Faux ? Corrige dans « Choisir par famille ».</p>
+      )}
       {foods.length > 0 && (
         <FoodList
           data={data}

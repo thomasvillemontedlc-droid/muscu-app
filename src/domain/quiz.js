@@ -1,8 +1,8 @@
 import { EXERCISE_MUSCLES, resolveExerciseCanonicalKey } from './muscleGroups.js'
 import { SOURCES } from './sources.js'
 
-// Quiz oui / non pendant le repos : 3 questions par exercice et par séance,
-// deux sur l'exercice affiché, une de conseil sourcé. Chaque carte existe en
+// Quiz oui / non pendant le repos : une question par exercice et par séance,
+// sur l'exercice affiché ou, une fois sur trois, un conseil sourcé. Chaque carte existe en
 // version vraie et en version fausse. Rien d'aléatoire : la question en cours
 // reste la même, même écran rouvert.
 
@@ -106,7 +106,7 @@ const DAY = 86400000
 const REVIEW_DAYS = [4, 14, 45, 120]
 const XP_PER_ANSWER = 2
 const MAX_PAID_PER_SESSION = 5
-export const QUESTIONS_PER_EXERCISE = 3
+export const QUESTIONS_PER_EXERCISE = 1
 // La base range cet exercice dans les mollets : trop approximatif pour en
 // faire une question.
 const EXCLUDED = new Set(['marche-sur-les-talons'])
@@ -186,7 +186,7 @@ export function getAnswers(data, sessionId, exerciseId) {
 }
 
 // Prochaine question pour cet exercice : { id, text, truth, why, source }, ou
-// null si les 3 sont faites (ou s'il n'y a plus de carte neuve à poser dans
+// null si c'est déjà fait (ou s'il n'y a plus de carte neuve à poser dans
 // cette séance).
 export function getNextCard(data, session, { exerciseId, exerciseName }) {
   const index = getAnswers(data, session.id, exerciseId).length
@@ -201,7 +201,7 @@ export function getNextCard(data, session, { exerciseId, exerciseName }) {
       .map((card) => ({ card, priority: getPriority(seenCards[card.id], now), order: hash(`${card.id}|${seed}`) }))
       .sort((a, b) => a.priority - b.priority || a.order - b.order)[0]?.card
   const pools = [getExerciseCards(exerciseName), getAdviceCards()]
-  if (index === QUESTIONS_PER_EXERCISE - 1) pools.reverse()
+  if (hash(`tirage|${seed}`) % 3 === 0) pools.reverse()
   const card = pick(pools[0]) ?? pick(pools[1])
   if (!card) return null
   const truth = !card.no || hash(`vrai|${seed}`) % 2 === 0

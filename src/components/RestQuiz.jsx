@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAppDataContext } from '../hooks/AppDataContext.jsx'
-import { answerCard, getAnswers, getNextCard, QUESTIONS_PER_EXERCISE } from '../domain/quiz.js'
+import { answerCard, getAnswers, getNextCard } from '../domain/quiz.js'
 
 const SWIPE_DISTANCE = 80
 
-// Quiz du repos : un bouton, puis 3 questions par exercice, à glisser
-// (droite = oui, gauche = non) ou à répondre avec les boutons. Pas fini
-// pendant ce repos : on reprend au suivant.
+// Quiz du repos : un bouton, puis une question par exercice, à glisser
+// (droite = oui, gauche = non) ou à répondre avec les boutons.
 export function RestQuiz({ session, entry, open, onOpenChange }) {
   const { data, setData } = useAppDataContext()
   const root = useRef(null)
@@ -24,15 +23,13 @@ export function RestQuiz({ session, entry, open, onOpenChange }) {
     if (!next) {
       return answers.length > 0 ? (
         <p className="rest-quiz__done">
-          Quiz fait : {right} sur {answers.length}
+          Quiz fait : {right === answers.length ? 'bien vu' : 'raté'}
         </p>
       ) : null
     }
     return (
       <button type="button" className="rest-quiz__open" onClick={() => onOpenChange(true)}>
-        {answers.length > 0
-          ? `Continuer le quiz (${answers.length + 1}/${QUESTIONS_PER_EXERCISE})`
-          : `Faire le quiz (${QUESTIONS_PER_EXERCISE} questions)`}
+        Faire le quiz
       </button>
     )
   }
@@ -49,7 +46,7 @@ export function RestQuiz({ session, entry, open, onOpenChange }) {
       {reviewing || !next ? (
         <QuizResult
           last={answers.at(-1)}
-          score={next ? null : `${right} sur ${answers.length}`}
+          finished={!next}
           onNext={() => {
             setReviewing(false)
             if (!next) onOpenChange(false)
@@ -59,7 +56,6 @@ export function RestQuiz({ session, entry, open, onOpenChange }) {
         <QuizQuestion
           key={next.id}
           card={next}
-          number={answers.length + 1}
           onAnswer={(value) => answer(next, value)}
         />
       )}
@@ -67,7 +63,7 @@ export function RestQuiz({ session, entry, open, onOpenChange }) {
   )
 }
 
-function QuizResult({ last, score, onNext }) {
+function QuizResult({ last, finished, onNext }) {
   const { card, answer } = last
   const ok = answer === card.truth
   return (
@@ -79,13 +75,13 @@ function QuizResult({ last, score, onNext }) {
       <p>{card.why}</p>
       <p className="quiz-card__source">Source : {card.source}</p>
       <button type="button" className="quiz-card__next" onClick={onNext}>
-        {score ? `Terminé : ${score}` : 'Question suivante'}
+        {finished ? 'Fermer' : 'Question suivante'}
       </button>
     </div>
   )
 }
 
-function QuizQuestion({ card, number, onAnswer }) {
+function QuizQuestion({ card, onAnswer }) {
   const start = useRef(null)
   const [offset, setOffset] = useState(0)
 
@@ -116,7 +112,7 @@ function QuizQuestion({ card, number, onAnswer }) {
       }}
     >
       <p className="quiz-card__label">
-        Question {number} sur {QUESTIONS_PER_EXERCISE} · oui ou non ?
+        Oui ou non ?
       </p>
       <p className="quiz-card__question">{card.text}</p>
       <div className="quiz-card__buttons">

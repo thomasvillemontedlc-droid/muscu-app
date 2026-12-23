@@ -58,7 +58,7 @@ export function OtherSports({ data, setData, dayKey }) {
         </ul>
       )}
       <details className="journal-more">
-        <summary>+ Ajouter un sport (hors musculation)</summary>
+        <summary>+ Ajouter un autre sport</summary>
       <form className="activity-form" onSubmit={handleSubmit}>
         <label className="activity-form__wide">
           <span>Sport</span>

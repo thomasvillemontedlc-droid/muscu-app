@@ -1,4 +1,4 @@
-import { getProfile, getProteinTarget, getSportDaysPerWeek } from './meals.js'
+import { getProfile, getProteinStatus, getProteinTarget, getSportDaysPerWeek } from './meals.js'
 import { getFoodWeek } from './foods.js'
 import { getWeekStreak, isCounted, NO_RECORD_KEYS } from './game.js'
 import { getActiveGym, isExerciseAvailable } from './gym.js'
@@ -390,19 +390,19 @@ function checkFood(data, now, add) {
   const today = getDayKey(now)
   const target = getProteinTarget(getProfile(data), getSportDaysPerWeek(data, now).value)
   const goal = target ? ` Ton repère : jusqu'à ${target.grams} g par jour.` : ''
-  const answers = Array.from({ length: 14 }, (_, i) => data.journal?.[shiftDayKey(today, -i)]?.protein).filter(Boolean)
+  const answers = Array.from({ length: 14 }, (_, i) => getProteinStatus(data, data.journal?.[shiftDayKey(today, -i)], target)).filter(Boolean)
   const no = answers.filter((a) => a === 'no').length
   const yes = answers.filter((a) => a === 'yes').length
   if (answers.length >= 4 && no >= answers.length / 2) {
     add({
       id: 'protein', kind: 'fix', domain: 'food', priority: 58,
-      title: 'Pas assez de protéines, selon toi',
-      text: `${plural(no, 'jour')} sur ${answers.length} notés.${goal}`,
+      title: 'Pas assez de protéines, la plupart du temps',
+      text: `${plural(no, 'jour')} sur ${answers.length} notés, estimation d'après tes repas.${goal}`,
       action: 'Mets une source de protéines à chaque repas : œufs, volaille, poisson, lentilles, pois chiches, fromage blanc.',
       sources: ['proteines2018', 'proteines2022', 'proteinesAnses'],
     })
   } else if (answers.length >= 4 && yes >= answers.length / 2) {
-    add({ id: 'protein', kind: 'good', domain: 'food', title: 'Protéines en place', text: `${plural(yes, 'jour')} sur ${answers.length} notés.${goal}`, sources: ['proteines2018'] })
+    add({ id: 'protein', kind: 'good', domain: 'food', title: 'Protéines en place', text: `${plural(yes, 'jour')} sur ${answers.length} notés, estimation d'après tes repas.${goal}`, sources: ['proteines2018'] })
   }
 
   const { counts, noted } = getFoodWeek(data.journal, today)

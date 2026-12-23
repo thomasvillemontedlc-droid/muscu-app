@@ -1,12 +1,15 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { detectFoods, FOODS, getMealFoods, toggleFood } from '../domain/foods.js'
-import { describeMeal, getMeals, UNSORTED, updateMeal } from '../domain/mealTimes.js'
+import { describeMeal, getMeals, MEAL_TIMES, UNSORTED, updateMeal } from '../domain/mealTimes.js'
+import { useLongPress } from '../hooks/useLongPress.js'
 import {
   addMealItem,
   createCustomFood,
   getAllFoods,
   getPortion,
   getProtein,
+  moveMeal,
+  moveMealItem,
   removeMealItem,
   removeTypedFood,
   searchFoods,
@@ -47,15 +50,34 @@ function FoodList({ data, foods, onPick }) {
   )
 }
 
-// Une ligne par aliment. Portion et retrait n'apparaissent qu'en la touchant.
-function MealItem({ item, onGrams, onRemove }) {
+// "Mettre dans : Matin, Midi, Soir", sans le repas où l'on est déjà.
+function MoveTo({ from, onMove }) {
+  return (
+    <div className="move-to">
+      <span>Mettre dans</span>
+      {MEAL_TIMES.filter((m) => m.id !== from).map((m) => (
+        <button key={m.id} type="button" className="food-chip" onClick={() => onMove(m.id)}>
+          {m.short}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+// Une ligne par aliment. Portion, repas et retrait n'apparaissent qu'en la
+// touchant (appui court ou long).
+function MealItem({ item, mealId, onGrams, onMove, onRemove }) {
   const [open, setOpen] = useState(false)
+  const press = useLongPress(
+    () => setOpen(true),
+    () => setOpen(!open),
+  )
   // Saisie en cours, vide comprise : la portion enregistrée reste valide.
   const [draft, setDraft] = useState(null)
   const step = item.unit ?? (item.grams < 50 ? 5 : 10)
   return (
     <li className="meal-item">
-      <button type="button" className="meal-item__name" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="meal-item__name" aria-expanded={open} {...press}>
         <span>{item.name}</span>
         <small>
           {formatPortion(item, item.grams)}, {formatProtein(item, item.grams)}
@@ -93,6 +115,7 @@ function MealItem({ item, onGrams, onRemove }) {
           </button>
         </span>
       )}
+      {open && <MoveTo from={mealId} onMove={onMove} />}
     </li>
   )
 }
@@ -161,6 +184,10 @@ export function DayMeals({ data, setData, dayKey, assisted }) {
           assisted={assisted}
           open={meal.id === openId}
           onToggle={() => setOpenId(meal.id === openId ? null : meal.id)}
+          onMove={(toId) => {
+            setData((current) => moveMeal(current, dayKey, meal.id, toId))
+            setOpenId(null)
+          }}
         />
       ))}
     </ul>
@@ -174,16 +201,25 @@ function getMealSummary(meal) {
   return FOODS.filter((f) => foods.has(f.id)).map((f) => f.name).join(' ; ')
 }
 
-function MealRow({ data, setData, dayKey, meal, assisted, open, onToggle }) {
+function MealRow({ data, setData, dayKey, meal, assisted, open, onToggle, onMove }) {
   const row = useRef(null)
+  const [moving, setMoving] = useState(false)
   const summary = getMealSummary(meal)
+  // Appui long sur un repas noté : le changer de moment.
+  const press = useLongPress(
+    () => summary && setMoving(true),
+    () => {
+      if (moving) setMoving(false)
+      else onToggle()
+    },
+  )
   // Le repas ouvert au-dessus vient de se replier : garder celui-ci en vue.
   useEffect(() => {
     if (open) row.current.scrollIntoView({ block: 'nearest' })
   }, [open])
   return (
     <li ref={row}>
-      <button type="button" className="day-meals__row" aria-expanded={open} onClick={onToggle}>
+      <button type="button" className="day-meals__row" aria-expanded={open} {...press}>
         <span aria-hidden="true">{meal.icon}</span>
         <span className="day-meals__text">
           <strong>{meal.name}</strong>
@@ -193,6 +229,15 @@ function MealRow({ data, setData, dayKey, meal, assisted, open, onToggle }) {
           {open ? '▴' : summary ? '▾' : '+'}
         </span>
       </button>
+      {summary && (moving || (open && meal.id === UNSORTED.id)) && (
+        <MoveTo
+          from={meal.id}
+          onMove={(toId) => {
+            setMoving(false)
+            onMove(toId)
+          }}
+        />
+      )}
       {open && <MealEditor data={data} setData={setData} dayKey={dayKey} meal={meal} assisted={assisted} />}
     </li>
   )
@@ -214,6 +259,8 @@ function MealEditor({ data, setData, dayKey, meal, assisted }) {
             <MealItem
               key={item.id}
               item={item}
+              mealId={meal.id}
+              onMove={(time) => setData((current) => moveMealItem(current, dayKey, item.id, time))}
               onGrams={(grams) => setData((current) => setMealItemGrams(current, dayKey, item, grams))}
               onRemove={() => setData((current) => removeMealItem(current, dayKey, item.id))}
             />

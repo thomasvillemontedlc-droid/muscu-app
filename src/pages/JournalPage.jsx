@@ -7,7 +7,6 @@ import {
   getDayKey,
   getSleepMinutes,
   getSleepWeek,
-  PROTEIN_OPTIONS,
   shiftDayKey,
   updateJournalDay,
 } from '../domain/journal.js'
@@ -143,20 +142,6 @@ export function JournalPage() {
           <ProteinTarget data={data} entry={entry} />
         </TestFeature>
         <DayMeals key={dayKey} data={data} setData={setData} dayKey={dayKey} assisted={coachOn} />
-        <p className="journal-card__label">Assez de protéines ?</p>
-        <div className="journal-choices">
-          {PROTEIN_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className={entry.protein === option.value ? 'journal-choice journal-choice--selected' : 'journal-choice'}
-              aria-pressed={entry.protein === option.value}
-              onClick={() => update({ protein: entry.protein === option.value ? null : option.value })}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
       </section>
 
       <OtherSports key={dayKey} data={data} setData={setData} dayKey={dayKey} />

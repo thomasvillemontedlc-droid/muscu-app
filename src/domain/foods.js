@@ -61,9 +61,9 @@ export function getDayFoods(entry) {
   return foods
 }
 
-// Repas notés, en texte ou aliment par aliment.
+// Repas notés, en texte (un vrai mot, pas une lettre) ou aliment par aliment.
 export function hasMealNotes(entry) {
-  return getMeals(entry).some((meal) => meal.meals.trim() || meal.items.length > 0)
+  return getMeals(entry).some((meal) => meal.meals.trim().length >= 3 || meal.items.length > 0)
 }
 
 export function hasFoodNotes(entry) {

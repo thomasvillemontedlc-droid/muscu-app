@@ -3,9 +3,9 @@
 // journal[jour].items, avec `time`. Le reste (journaux d'avant) garde ses
 // champs directement sur le jour.
 export const MEAL_TIMES = [
-  { id: 'breakfast', icon: '☕', name: 'Petit déjeuner' },
-  { id: 'lunch', icon: '🍽️', name: 'Midi' },
-  { id: 'dinner', icon: '🌙', name: 'Soir' },
+  { id: 'breakfast', icon: '☕', name: 'Petit déjeuner', short: 'Matin' },
+  { id: 'lunch', icon: '☀️', name: 'Midi', short: 'Midi' },
+  { id: 'dinner', icon: '🌙', name: 'Soir', short: 'Soir' },
 ]
 export const UNSORTED = { id: 'unsorted', icon: '📝', name: 'Sans repas précis' }
 

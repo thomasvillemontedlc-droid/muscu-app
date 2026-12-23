@@ -5613,6 +5613,7 @@ circle.pulley-guide__body {
 
 .meal-item__portion > .meal-item__remove {
   width: auto;
+  padding: 0;
   margin-left: auto;
   border: none;
   background: none;
@@ -5630,7 +5631,8 @@ circle.pulley-guide__body {
 }
 
 .meal-item__portion input {
-  width: 84px;
+  width: 64px;
+  padding-inline: 6px;
   text-align: center;
 }
 
@@ -6057,4 +6059,26 @@ circle.pulley-guide__body {
 
 .day-meals__editor .food-chips {
   margin-top: 12px;
+}
+
+/* Changer un aliment ou un repas de moment (appui long). */
+.day-meals__row,
+.meal-item__name {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.move-to {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+
+.move-to > span {
+  color: var(--color-muted);
+  font-size: 0.85rem;
 }

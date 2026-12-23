@@ -4,7 +4,7 @@ import { useAppDataContext } from '../hooks/AppDataContext.jsx'
 import { build, getBuildings, getChests, getStage, LOOT, openChest, RARITIES } from '../domain/camp.js'
 import { vibrateSuccess } from '../lib/haptics.js'
 import { getTrophies } from '../domain/trophies.js'
-import { getWeekQuests, QUEST_POINTS } from '../domain/quests.js'
+import { getQuestReward, getWeekQuests } from '../domain/quests.js'
 import { getWeekKey } from '../domain/weeks.js'
 import { CampScene } from '../components/CampScene.jsx'
 import { Confetti } from '../components/Confetti.jsx'
@@ -102,7 +102,7 @@ export function CampPage() {
             <span className="camp-building__name">
               {q.icon} {q.name}
             </span>
-            <span className="camp-building__count">{q.done ? `✓ +${QUEST_POINTS}` : `+${QUEST_POINTS}`}</span>
+            <span className="camp-building__count">{q.done && '✓ '}+{getQuestReward(getWeekKey(new Date()))}</span>
             <span className="camp-building__track">
               <span style={{ width: `${(q.have / q.target) * 100}%`, background: 'var(--color-primary)' }} />
             </span>

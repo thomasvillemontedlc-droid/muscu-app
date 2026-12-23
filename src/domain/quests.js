@@ -6,7 +6,9 @@ import { getWeekKey, isCounted } from './weeks.js'
 // Trois quêtes par semaine : une de sport, une de sommeil, une de repas. Elles
 // récompensent le soin (repos, ressenti, nuits, assiette), jamais plus de
 // séances ni plus de charge. Tout est recalculé depuis l'historique.
-export const QUEST_POINTS = 25
+// Barème resserré à partir de la semaine du 28/12/2026. Les semaines d'avant
+// gardent l'ancien : personne ne perd un niveau déjà gagné.
+export const getQuestReward = (weekKey) => (weekKey >= '2026-12-28' ? 15 : 25)
 
 const count = (days, test) => days.filter(test).length
 const entriesOf = (sessions) =>
@@ -71,9 +73,9 @@ export function getQuestPoints(data, now = new Date()) {
   }
   for (const day of Object.keys(data.journal ?? {})) byWeek[getWeekKey(`${day}T12:00:00`)] ??= []
   const thisWeek = getWeekKey(now)
-  let done = 0
+  let points = 0
   for (const [week, sessions] of Object.entries(byWeek)) {
-    if (week <= thisWeek) done += count(evaluate(sessions, data.journal, week), (q) => q.done)
+    if (week <= thisWeek) points += count(evaluate(sessions, data.journal, week), (q) => q.done) * getQuestReward(week)
   }
-  return done * QUEST_POINTS
+  return points
 }

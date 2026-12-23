@@ -17,7 +17,10 @@ export { getWeekKey, isCounted }
 // supprimer une séance retire ses points). XP des exercices : domain/xp.js.
 // Principe : une régularité
 // comptée à la semaine, jamais au jour (ça pousserait à sauter les repos).
-export const POINTS = { sleep: 10, meals: 10 }
+// Le sport rapporte l'essentiel : noter sa nuit ou ses repas ne donne qu'un
+// petit plus. Les jours d'avant le 24/12/2026 gardent l'ancien barème, pour ne
+// faire perdre de niveau à personne.
+const getJournalPoints = (dayKey) => (dayKey >= '2026-12-24' ? 3 : 10)
 
 // Prime d'une semaine réussie : 50 points, 25 de plus par semaine réussie
 // d'affilée, plafond 150. La régularité rapporte, mais se gagne dans le temps.
@@ -27,8 +30,8 @@ function getWeekBonus(rank) {
 
 export function getTotalPoints(data, now = new Date()) {
   const sessions = [...getXpBySession(data.sessions).values()].reduce((sum, s) => sum + s.points, 0)
-  const journal = Object.values(data.journal ?? {}).reduce(
-    (sum, day) => sum + (getSleepMinutes(day) != null ? POINTS.sleep : 0) + (hasMealNotes(day) ? POINTS.meals : 0),
+  const journal = Object.entries(data.journal ?? {}).reduce(
+    (sum, [key, day]) => sum + getJournalPoints(key) * ((getSleepMinutes(day) != null ? 1 : 0) + (hasMealNotes(day) ? 1 : 0)),
     0,
   )
   let rank = 0

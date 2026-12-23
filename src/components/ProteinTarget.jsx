@@ -1,27 +1,28 @@
-import { getDayProtein, getProfile, getProteinTarget, getSportDaysPerWeek } from '../domain/meals.js'
-import { hasMealNotes } from '../domain/foods.js'
+import { getDayProtein, getProfile, getProteinStatus, getProteinTarget, getSportDaysPerWeek } from '../domain/meals.js'
 
-// Protéines du jour face au repère de la personne. Ne compte que les aliments
-// ajoutés un par un : le texte libre ne dit pas les quantités.
+const VERDICTS = { yes: '✓ Suffisant', about: 'Un peu juste', no: 'Pas assez' }
+
+// Protéines du jour, estimées d'après les repas, face au repère de la personne.
 export function ProteinTarget({ data, entry }) {
-  const profile = getProfile(data)
-  const { value: sessions } = getSportDaysPerWeek(data)
-  const target = getProteinTarget(profile, sessions)
-  const day = getDayProtein(entry)
+  const target = getProteinTarget(getProfile(data), getSportDaysPerWeek(data).value)
+  const grams = getDayProtein(data, entry)
 
   let hint = null
   if (!target) hint = 'Ajoute ton poids dans « Mon profil » pour savoir combien viser.'
-  else if (day.count === 0 && hasMealNotes(entry)) hint = "Seuls les aliments choisis dans la liste sont comptés."
-  else if (day.unknown > 0) hint = `${day.unknown} aliment${day.unknown > 1 ? 's' : ''} sans valeur, non compté${day.unknown > 1 ? 's' : ''}.`
+  else if (grams === 0) hint = 'Écris tes repas, le calcul se fait tout seul.'
+  // Verdict de l'app, sans tenir compte des réponses données à la main avant.
+  // Rien tant que midi et soir ne sont pas notés, sauf si le compte y est déjà.
+  else hint = grams >= target.grams * 0.9 ? VERDICTS.yes : VERDICTS[getProteinStatus(data, { ...entry, protein: null }, target)]
 
   return (
     <div className="protein-target">
       <p className="protein-target__total">
-        <strong>{day.grams} g</strong> de protéines{target ? ` sur ${target.grams} g` : ''}
+        {grams > 0 && 'Environ '}
+        <strong>{grams} g</strong> de protéines{target ? ` sur ${target.grams} g` : ''}
       </p>
       {target && (
         <span className="protein-target__track">
-          <span style={{ width: `${Math.min(100, (day.grams / target.grams) * 100)}%` }} />
+          <span style={{ width: `${Math.min(100, (grams / target.grams) * 100)}%` }} />
         </span>
       )}
       {hint && <p className="journal-card__hint">{hint}</p>}

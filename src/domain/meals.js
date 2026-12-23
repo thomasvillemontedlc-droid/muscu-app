@@ -1,7 +1,8 @@
 import { createId } from '../storage/ids.js'
 import { FOOD_LIST } from './foodData.js'
-import { toPlain } from './foods.js'
+import { FOODS, getMealFoods, toPlain } from './foods.js'
 import { getDayKey, shiftDayKey } from './journal.js'
+import { getMeal, getMeals, UNSORTED, updateMeal } from './mealTimes.js'
 import { countSickDays } from './sickBreaks.js'
 import { isCounted } from './weeks.js'
 
@@ -109,19 +110,76 @@ export function removeMealItem(data, dayKey, itemId) {
   return updateItems(data, dayKey, (items) => items.filter((i) => i.id !== itemId))
 }
 
+export function moveMealItem(data, dayKey, itemId, time) {
+  return updateItems(data, dayKey, (items) => items.map((i) => (i.id === itemId ? { ...i, time } : i)))
+}
+
+// Tout un repas noté au mauvais moment : il s'ajoute à celui d'arrivée.
+export function moveMeal(data, dayKey, fromId, toId) {
+  const entry = data.journal?.[dayKey]
+  const from = getMeal(entry, fromId)
+  const to = getMeal(entry, toId)
+  const already = getMealFoods(to)
+  // Un aliment décoché ici ne doit pas décocher celui du repas d'arrivée.
+  const foods = Object.entries(from.foods ?? {}).filter(([id, on]) => on || !already.has(id))
+  let next = updateMeal(data, dayKey, toId, {
+    meals: [to.meals.trim(), from.meals.trim()].filter(Boolean).join(', '),
+    foods: { ...to.foods, ...Object.fromEntries(foods) },
+  })
+  next = updateMeal(next, dayKey, fromId, { meals: '', foods: {} })
+  const ids = new Set(from.items.map((i) => i.id))
+  return updateItems(next, dayKey, (items) => items.map((i) => (ids.has(i.id) ? { ...i, time: toId } : i)))
+}
+
 // Aliment absent de la base : protéines pour 100 g lues sur l'étiquette, ou
 // laissées vides.
 export function createCustomFood({ name, family, protein }) {
   return { id: `perso-${createId()}`, name: name.trim(), family, portion: 100, protein: protein ?? null, custom: true }
 }
 
-export function getDayProtein(entry) {
-  const items = entry?.items ?? []
-  return {
-    grams: Math.round(items.reduce((sum, i) => sum + (getProtein(i, i.grams) ?? 0), 0)),
-    unknown: items.filter((i) => i.protein == null).length,
-    count: items.length,
+// Portion protéinée courante d'une famille : la médiane de ses aliments. Sert
+// quand on connaît la famille ("poulet" dans le texte) sans l'aliment exact.
+const FAMILY_PROTEIN = Object.fromEntries(
+  FOODS.map(({ id }) => {
+    const grams = FOOD_LIST.filter((f) => f.family === id && f.protein != null)
+      .map((f) => getProtein(f, f.portion))
+      .sort((a, b) => a - b)
+    return [id, grams[Math.floor(grams.length / 2)] ?? 0]
+  }),
+)
+const MAIN_FAMILIES = ['poultry', 'fish', 'meat', 'cured']
+
+function getMealProtein(data, meal) {
+  const scale = getPortionScale(getProfile(data))
+  const families = getMealFoods(meal)
+  const precise = new Set(meal.items.map((i) => i.family))
+  // Un burger est à la fois "viande" et "cheat meal" : compté une seule fois.
+  if (!precise.has('cheat') && MAIN_FAMILIES.some((id) => families.has(id))) families.delete('cheat')
+  const items = meal.items.map((i) => getProtein(i, i.grams) ?? FAMILY_PROTEIN[i.family] * scale)
+  const guessed = [...families].filter((id) => !precise.has(id)).map((id) => (FAMILY_PROTEIN[id] ?? 0) * scale)
+  return [...items, ...guessed].reduce((sum, grams) => sum + grams, 0)
+}
+
+// Protéines du jour, estimées par l'app : aliments précis avec leur portion,
+// aliments reconnus dans le texte avec une portion courante.
+export function getDayProtein(data, entry) {
+  return Math.round(getMeals(entry).reduce((sum, meal) => sum + getMealProtein(data, meal), 0))
+}
+
+// Jour suffisant ? 'yes', 'about', 'no', ou null si on ne peut pas juger :
+// pas de poids, ou midi et soir pas tous les deux notés. Les réponses données
+// à la main avant ce calcul restent valables. Seuils (90 % et 70 % du repère) :
+// choix de l'app.
+export function getProteinStatus(data, entry, target) {
+  if (entry?.protein) return entry.protein
+  const isNoted = (id) => {
+    const { meals, items } = getMeal(entry, id)
+    return meals.trim().length >= 3 || items.length > 0
   }
+  if (!target || !(isNoted(UNSORTED.id) || (isNoted('lunch') && isNoted('dinner')))) return null
+  const ratio = getDayProtein(data, entry) / target.grams
+  if (ratio >= 0.9) return 'yes'
+  return ratio >= 0.7 ? 'about' : 'no'
 }
 
 // Séances par semaine, tous sports : le nombre saisi par la personne, sinon

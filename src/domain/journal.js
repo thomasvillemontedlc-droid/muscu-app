@@ -6,12 +6,6 @@ import { describeMeal, getMeals } from './mealTimes.js'
 // byMeal, items, protein } } (repas : mealTimes.js). La nuit est rangée au jour du RÉVEIL. Tous les champs
 // sont optionnels : on note ce qu'on veut, en quelques secondes.
 
-export const PROTEIN_OPTIONS = [
-  { value: 'yes', label: 'Oui' },
-  { value: 'about', label: 'À peu près' },
-  { value: 'no', label: 'Non' },
-]
-
 // Jour LOCAL, pas UTC : à 0 h 30 en France, toISOString() donnerait la veille.
 export function getDayKey(date = new Date()) {
   const pad = (n) => String(n).padStart(2, '0')
@@ -89,7 +83,5 @@ export function buildDaySummary(data, dayKey) {
     const text = describeMeal(meal, (i) => `${i.name} (${i.grams} g)`)
     if (text) lines.push(`${meal.name} : ${text}`)
   }
-  const protein = PROTEIN_OPTIONS.find((o) => o.value === entry.protein)
-  if (protein) lines.push(`Assez de protéines selon moi : ${protein.label.toLowerCase()}`)
   return lines.join('\n')
 }

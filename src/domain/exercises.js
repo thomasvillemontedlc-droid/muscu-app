@@ -71,7 +71,9 @@ export function setExerciseBarWeight(exercises, exerciseId, barWeight) {
 // Tout exercice dont le nom contient "poulie" : on y mémorise le cran
 // (pulleyNotch, entier).
 export function isPulleyExercise(name) {
-  return slugify(name ?? '').includes('poulie')
+  const slug = slugify(name ?? '')
+  // Le face pull se fait toujours à la poulie, même si son nom ne le dit pas.
+  return slug.includes('poulie') || slug.includes('face-pull')
 }
 
 // Poulie réglable en HAUTEUR : seulement les vis-à-vis (écarté/oiseau
@@ -87,7 +89,7 @@ export const PULLEY_HEIGHTS = ['Haute', 'Moyenne', 'Basse']
 // Variante à hauteur fixée par son nom ("Écarté à la poulie vis-à-vis
 // (haute)") : 'Haute' | 'Moyenne' | 'Basse', null sinon. Pas de sélecteur de
 // hauteur pour elle (isPulleyHeightExercise), la hauteur est affichée
-// d'office dans le rappel de réglage (getPulleySummary).
+// d'office par le repère de poulie (getPulleyLevel).
 export function getFixedPulleyHeight(name) {
   const slug = slugify(name ?? '')
   if (!slug.includes('vis-a-vis')) return null
@@ -118,19 +120,37 @@ export function migratePulleyLevel(exercise) {
   return rest
 }
 
-// "Poulie haute · cran 7" (ou l'un des deux seulement), null si rien n'est
-// mémorisé - rappel affiché avec la dernière performance.
-export function getPulleySummary(exercise) {
-  if (!exercise || !isPulleyExercise(exercise.name)) return null
-  const parts = []
-  const fixedHeight = getFixedPulleyHeight(exercise.name)
-  if (fixedHeight) {
-    parts.push(`Poulie ${fixedHeight.toLowerCase()}`)
-  } else if (exercise.pulleyHeight && isPulleyHeightExercise(exercise.name)) {
-    parts.push(`Poulie ${exercise.pulleyHeight.toLowerCase()}`)
-  }
-  if (exercise.pulleyNotch != null) parts.push(`${parts.length ? 'cran' : 'Cran'} ${exercise.pulleyNotch}`)
-  return parts.length ? parts.join(' · ') : null
+// Où placer la poulie, d'après l'illustration de chaque exercice.
+const PULLEY_LEVELS = {
+  'ecarte-a-la-poulie-vis-a-vis': 'haut',
+  'oiseau-a-la-poulie-vis-a-vis': 'epaules',
+  'face-pull': 'visage',
+  'face-pull-a-la-corde': 'visage',
+  'elevations-laterales-a-la-poulie': 'bas',
+  'extension-nuque-a-la-poulie': 'bas',
+  'extension-triceps-a-la-poulie-prise-inversee': 'haut',
+  'rotations-a-la-poulie-wood-chop': 'haut',
+  'kickback-fessier-a-la-poulie': 'bas',
+}
+const LEVEL_BY_HEIGHT = { Haute: 'haut', Moyenne: 'epaules', Basse: 'bas' }
+
+// 'haut' | 'visage' | 'epaules' | 'bas', null si inconnu (exercice personnel
+// au nom sans indication). La hauteur choisie à la main l'emporte.
+export function getPulleyLevel(exercise) {
+  const name = exercise?.name
+  if (!isPulleyExercise(name)) return null
+  const fixed = getFixedPulleyHeight(name)
+  if (fixed) return LEVEL_BY_HEIGHT[fixed]
+  if (isPulleyHeightExercise(name) && exercise.pulleyHeight) return LEVEL_BY_HEIGHT[exercise.pulleyHeight]
+  const slug = slugify(name)
+  if (slug.includes('poulie-haute')) return 'haut'
+  if (slug.includes('poulie-basse')) return 'bas'
+  return PULLEY_LEVELS[resolveExerciseCanonicalKey(name)] ?? null
+}
+
+// Deux poulies face à face, à régler à la même hauteur.
+export function isTwinPulleyExercise(name) {
+  return slugify(name ?? '').includes('vis-a-vis')
 }
 
 // Largeur de prise (tirages horizontal/vertical et variantes), même

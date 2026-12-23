@@ -2086,6 +2086,7 @@ input.set-row__input {
 
 .weight-field__preset-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   margin-bottom: 6px;
 }
@@ -3559,11 +3560,6 @@ body {
   color: var(--color-muted);
   font-size: 0.85rem;
   margin-bottom: 4px;
-}
-
-.last-performance--pulley {
-  color: var(--color-text);
-  font-weight: 600;
 }
 
 /* Navigation pendant la séance : liste "Exercices" (PickExerciseView.jsx) */
@@ -5401,4 +5397,107 @@ body {
 
 .session-reward__records small {
   color: var(--color-muted);
+}
+
+/* Hauteur de la poulie (PulleyGuide.jsx). */
+.pulley-guide {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  margin: 8px auto;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.pulley-guide__drawing {
+  flex: 0 0 60px;
+  height: 74px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pulley-guide__post {
+  stroke: var(--color-muted);
+  stroke-width: 4;
+}
+
+.pulley-guide__body {
+  stroke: var(--color-text);
+  stroke-width: 5;
+}
+
+circle.pulley-guide__body {
+  fill: var(--color-text);
+  stroke: none;
+}
+
+.pulley-guide__cable {
+  stroke: var(--color-accent-text);
+  stroke-width: 2;
+}
+
+.pulley-guide__pulley {
+  fill: var(--color-primary);
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+
+.pulley-guide__text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.pulley-guide__text span,
+.pulley-guide__notch span {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.pulley-guide__notch {
+  display: grid;
+  flex: 0 0 auto;
+  justify-items: center;
+  gap: 2px;
+}
+
+.pulley-guide__notch input {
+  width: 58px;
+  min-height: var(--touch-min);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* iPhone, app installée : la page défile sous l'heure et la batterie. Un cache
+   de la couleur du fond évite que le contenu s'y mélange. */
+.app::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  height: env(safe-area-inset-top);
+  background: var(--color-bg);
+}
+
+/* Petits écrans : le chrono de repos géant poussait les boutons ±15 s dehors. */
+@media (max-width: 359px) {
+  .rest-page .rest-timer__clock {
+    font-size: 4.5rem;
+  }
 }

@@ -19,7 +19,6 @@ import {
 import { isLastRemainingExercise, suggestExerciseToComplete } from '../../domain/completeSession.js'
 import {
   getOrCreateExercise,
-  getPulleySummary,
   setExerciseBarWeight,
   setExerciseGripWidth,
   setExercisePulleyHeight,
@@ -63,6 +62,7 @@ import { ReplaceExerciseSheet } from '../../components/ReplaceExerciseSheet.jsx'
 import { formatDecimal, roundToHalf } from '../../lib/formatNumber.js'
 import { getFirstWorkSetIndex, isWarmupSet } from '../../domain/setKinds.js'
 import { Confetti } from '../../components/Confetti.jsx'
+import { PulleyGuide } from '../../components/PulleyGuide.jsx'
 import { WarmupAdder } from '../../components/WarmupAdder.jsx'
 import { BigButton } from '../../components/BigButton.jsx'
 import { TourStep } from '../../components/TourStep.jsx'
@@ -194,7 +194,6 @@ export function ExerciseView({ session, data, setData }) {
   // travail) et que l'exercice n'est pas déjà terminé.
   const canAddWarmup =
     session.currentSetIndex <= firstWorkSetIndex && !session.completedExerciseIds.includes(entry.exerciseId)
-  const pulleySummary = getPulleySummary(exercise)
 
   // Durée en secondes pour un exercice au temps, sinon répétitions par
   // demi (7,5) : arrondi au 0,5 le plus proche.
@@ -719,6 +718,7 @@ export function ExerciseView({ session, data, setData }) {
                 d'exercice : sinon c'est la série suivante du même. */}
             <p className="rest-page__next-label">{doneSetCount > 0 ? 'Série suivante' : 'Prochain exercice'}</p>
             <h2 className="rest-page__next-name">{entry.exerciseName}</h2>
+            <PulleyGuide exercise={exercise} onNotchChange={handlePulleyNotchChange} />
           </div>
           <RestBanner timer={timer} onAdjust={handleAdjustRest} nextLastPerformance={lastSummary} countUp={countUpRest} />
         </div>
@@ -824,7 +824,7 @@ export function ExerciseView({ session, data, setData }) {
       <div className="exercise-active__layout">
         <div className="exercise-active__info">
           {!last && <p className="last-performance last-performance--empty">Première fois sur cet exercice</p>}
-          {pulleySummary && <p className="last-performance last-performance--pulley">Réglage : {pulleySummary}</p>}
+          <PulleyGuide exercise={exercise} onNotchChange={handlePulleyNotchChange} />
 
           {restCompact ? (
             // Toutes les séries de l'exercice, celles déjà faites modifiables
@@ -935,7 +935,6 @@ export function ExerciseView({ session, data, setData }) {
                 onBarWeightChange={handleBarWeightChange}
                 onStepChange={handleStepChange}
                 onPulleyHeightChange={handlePulleyHeightChange}
-                onPulleyNotchChange={handlePulleyNotchChange}
                 onGripWidthChange={handleGripWidthChange}
                 stepper
                 aria-label="Poids en kg"

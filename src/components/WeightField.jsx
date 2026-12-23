@@ -149,7 +149,8 @@ export function WeightField({
   const mode = exercise?.weightInputMode ?? 'total'
   const isDumbbell = isDumbbellExercise(exercise?.name)
   const hasBar = hasSharedBar(exercise?.name)
-  const pulleyControl = isPulleyExercise(exercise?.name) && (onPulleyHeightChange || onPulleyNotchChange) && (
+  const canSetHeight = onPulleyHeightChange && isPulleyHeightExercise(exercise?.name)
+  const pulleyControl = isPulleyExercise(exercise?.name) && (canSetHeight || onPulleyNotchChange) && (
     <PulleyFields exercise={exercise} onHeightChange={onPulleyHeightChange} onNotchChange={onPulleyNotchChange} />
   )
   const gripControl = isGripWidthExercise(exercise?.name) && onGripWidthChange && (

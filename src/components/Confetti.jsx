@@ -1,4 +1,4 @@
-const COLORS = ['#22c55e', '#4ade80', '#facc15', '#38bdf8', '#f472b6']
+const COLORS = ['#c6ff3d', '#8fd400', '#4d9bff', '#003c84', '#ffffff']
 const PARTICLE_COUNT = 14
 
 // Quelques confettis CSS légers (pas de librairie) : displayed brièvement par

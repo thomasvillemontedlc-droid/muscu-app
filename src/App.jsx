@@ -13,6 +13,7 @@ import { HistoryPage } from './pages/HistoryPage.jsx'
 import { ProgressPage } from './pages/ProgressPage.jsx'
 import { ProgramPage } from './pages/ProgramPage.jsx'
 import { GymPage } from './pages/GymPage.jsx'
+import { JournalPage } from './pages/JournalPage.jsx'
 import { SettingsPage } from './pages/SettingsPage.jsx'
 import { PrintPage } from './pages/PrintPage.jsx'
 
@@ -38,6 +39,7 @@ function AppLayout() {
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/program" element={<ProgramPage />} />
           <Route path="/gym" element={<GymPage />} />
+          <Route path="/journal" element={<JournalPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/print" element={<PrintPage />} />
         </Routes>

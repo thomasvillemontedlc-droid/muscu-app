@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = 12
+export const SCHEMA_VERSION = 13
 
 export function createEmptyData() {
   return {
@@ -28,6 +28,9 @@ export function createEmptyData() {
     // et celle où l'on s'entraîne en ce moment (null = aucun filtre).
     gyms: [],
     activeGymId: null,
+    // Journal quotidien (domain/journal.js) : sommeil et repas, une entrée
+    // par jour local ("2026-12-23").
+    journal: {},
     settings: {},
   }
 }

@@ -12,6 +12,7 @@ import { TrendDot } from '../../components/TrendDot.jsx'
 import { BodyHeatmap, BodyHeatmapLegend } from '../../components/BodyHeatmap.jsx'
 import { BigButton } from '../../components/BigButton.jsx'
 import { RoutineRunner } from '../../components/RoutineRunner.jsx'
+import { SessionReward } from '../../components/SessionReward.jsx'
 import { TourStep } from '../../components/TourStep.jsx'
 
 function formatRest(totalSeconds) {
@@ -78,6 +79,8 @@ export function FinishedView({ session, data, setData }) {
     <div className="page">
       <h1>Séance terminée 🎉</h1>
       <p className="last-performance">{session.templateName}</p>
+
+      <SessionReward data={data} session={session} />
 
       {feelingOpen && lastEntry && (
         <section className="last-feeling">

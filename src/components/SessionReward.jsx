@@ -1,0 +1,44 @@
+import { Link } from 'react-router-dom'
+import { BUILDINGS, getSessionBricks } from '../domain/camp.js'
+import { getSessionReward } from '../domain/game.js'
+import { formatDecimal } from '../lib/formatNumber.js'
+import { formatStreak, LevelBar } from './GameCard.jsx'
+
+// Récompense en haut de l'écran de fin : points, records battus, semaine
+// réussie, niveau (voir domain/game.js). Rien si la séance est vide.
+export function SessionReward({ data, session }) {
+  const reward = getSessionReward(data, session)
+  if (reward.points === 0) return null
+  const bricks = getSessionBricks(session)
+  return (
+    <section className="session-reward">
+      <p className="session-reward__points">+{reward.points + reward.weekBonus} points</p>
+      {reward.leveledUp && <p className="session-reward__event">⬆️ Niveau {reward.level.level} atteint</p>}
+      {reward.weekWon && <p className="session-reward__event">🔥 {formatStreak(reward.week.streak)} : +{reward.weekBonus}</p>}
+      {reward.records.length > 0 && (
+        <ul className="session-reward__records">
+          {reward.records.map((r) => (
+            <li key={r.exerciseName}>
+              <span>🏆 Record : {r.exerciseName}</span>
+              <strong>
+                {formatDecimal(r.before)} → {formatDecimal(r.now)} {r.unit}
+              </strong>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="session-reward__bricks">
+        {BUILDINGS.filter((b) => bricks[b.id]).map((b) => (
+          <span key={b.id} style={{ borderColor: b.color }}>
+            🧱 {bricks[b.id]} {b.name}
+          </span>
+        ))}
+      </p>
+      <LevelBar level={reward.level} />
+      <Link to="/camp" className="game-card__link">
+        <span>🏕️ Voir ton camp</span>
+        <span>{reward.weekWon ? <strong className="game-card__todo">Coffre gagné</strong> : '→'}</span>
+      </Link>
+    </section>
+  )
+}

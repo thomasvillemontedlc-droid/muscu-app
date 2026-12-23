@@ -17,6 +17,7 @@ import { TemplateBulkEditSheet } from '../components/TemplateBulkEditSheet.jsx'
 import { BackupReminder } from '../components/BackupReminder.jsx'
 import { getSetProgress } from '../domain/sessionSummary.js'
 import { getActiveGym } from '../domain/gym.js'
+import { GameCard } from '../components/GameCard.jsx'
 
 export function TemplatesListPage() {
   const { data, setData } = useAppDataContext()
@@ -213,6 +214,8 @@ export function TemplatesListPage() {
           </section>
         )
       )}
+
+      {data.templates.length > 0 && <GameCard data={data} linkToCamp />}
 
       {data.templates.length > 0 && (
         <Link to="/program" className="back-link home-link">

@@ -15,8 +15,8 @@ import { getExerciseImageCandidates } from '../lib/exerciseImage.js'
 // `getCandidates` (optionnel) : autre source que les exercices, ex.
 // lib/exerciseImage.js#getMoveImageCandidates pour échauffements et
 // étirements.
-export function ExerciseImage({ name, className, onAvailabilityChange, getCandidates = getExerciseImageCandidates }) {
-  const candidates = getCandidates(name)
+export function ExerciseImage({ name, className, onAvailabilityChange, getCandidates }) {
+  const candidates = (getCandidates ?? getExerciseImageCandidates)(name)
   const [index, setIndex] = useState(0)
   const exhausted = index >= candidates.length
 

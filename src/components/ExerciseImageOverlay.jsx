@@ -4,7 +4,9 @@ import { ExerciseImage } from './ExerciseImage.jsx'
 // Extrait d'ExerciseImageViewer.jsx pour être réutilisé partout où une
 // image/vignette est affichée en petit (sélecteur, écran de repos...), en
 // plus du bouton "Voir le mouvement" qui reste propre à l'exercice actif.
-export function ExerciseImageOverlay({ name, onClose }) {
+// `getCandidates` : autre source d'images (échauffements et étirements, voir
+// lib/exerciseImage.js#getMoveImageCandidates).
+export function ExerciseImageOverlay({ name, onClose, getCandidates }) {
   return (
     <div className="exercise-image-viewer__overlay" onClick={onClose}>
       <button
@@ -18,7 +20,7 @@ export function ExerciseImageOverlay({ name, onClose }) {
       >
         ✕
       </button>
-      <ExerciseImage name={name} className="exercise-image-viewer__image" />
+      <ExerciseImage name={name} getCandidates={getCandidates} className="exercise-image-viewer__image" />
     </div>
   )
 }

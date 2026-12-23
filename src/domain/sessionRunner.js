@@ -1,7 +1,7 @@
 import { getLastPerformance } from './history.js'
 import { getEffectiveWeightStep } from './exercises.js'
 import { getExerciseMuscles, getExerciseUnit } from './muscleGroups.js'
-import { expandForSides, getSessionById, updateSession, withTarget } from './sessions.js'
+import { alignRemainingSets, expandForSides, getSessionById, updateSession, withTarget } from './sessions.js'
 import { getWorkSets, isWarmupSet } from './setKinds.js'
 import { getGoalDefaultReps } from './trainingGoal.js'
 
@@ -226,7 +226,10 @@ export function validateCurrentSet(sessions, sessionId) {
   // retourne là où on en était.
   const current = session.entries.find((e) => e.exerciseId === session.currentExerciseId)
   if (current && session.currentSetIndex < (current.doneSetCount ?? 0)) {
-    return updateSession(sessions, sessionId, getPositionAfterCorrection(session, current))
+    return updateSession(sessions, sessionId, {
+      entries: session.entries.map((entry) => (entry === current ? alignRemainingSets(entry) : entry)),
+      ...getPositionAfterCorrection(session, current),
+    })
   }
 
   // doneSetCount : progression mémorisée par exercice (séries validées),
@@ -235,7 +238,7 @@ export function validateCurrentSet(sessions, sessionId) {
   // précédente puis la revalider ne fait pas "oublier" les suivantes.
   const entries = closeOutPendingRest(session, session.entries).map((entry) =>
     entry.exerciseId === session.currentExerciseId
-      ? { ...entry, doneSetCount: Math.max(entry.doneSetCount ?? 0, session.currentSetIndex + 1) }
+      ? alignRemainingSets({ ...entry, doneSetCount: Math.max(entry.doneSetCount ?? 0, session.currentSetIndex + 1) })
       : entry,
   )
 

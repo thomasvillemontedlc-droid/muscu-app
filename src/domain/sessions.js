@@ -1,6 +1,7 @@
 import { createId } from '../storage/ids.js'
 import { getExerciseById } from './exercises.js'
 import { getLastPerformance } from './history.js'
+import { getExerciseUnit } from './muscleGroups.js'
 import { getFirstWorkSetIndex, getWorkSets, isWarmupSet } from './setKinds.js'
 
 // Fige la répétition pré-remplie comme objectif de LA SÉRIE À VENIR
@@ -260,14 +261,37 @@ export function setEntryUnilateral(sessions, sessionId, exerciseId, unilateral) 
   })
 }
 
+// Aligne les séries de travail encore à faire sur la dernière validée : la
+// série suivante propose ce qu'on vient de faire, pas ce qu'on avait fait à
+// la même série la fois d'avant. Côté par côté pour un exercice unilatéral
+// (la gauche suit la gauche). Les échauffements sont exclus dans les deux
+// sens : la première série de travail garde donc les valeurs de la première
+// série de la dernière fois. Au temps, seul le poids suit : la durée reste
+// l'objectif, pas le chrono de la série d'avant. targetReps ne bouge pas,
+// voir withTarget.
+export function alignRemainingSets(entry) {
+  const doneCount = entry.doneSetCount ?? 0
+  const isTimeBased = getExerciseUnit(entry.exerciseName) === 'time'
+  const done = getWorkSets(entry.sets.slice(0, doneCount))
+  if (done.length === 0) return entry
+  return {
+    ...entry,
+    sets: entry.sets.map((set, i) => {
+      if (i < doneCount || isWarmupSet(set)) return set
+      const source = done.findLast((d) => d.side === set.side)
+      if (!source) return set
+      return { ...set, weight: source.weight, ...(!isTimeBased && { reps: source.reps }) }
+    }),
+  }
+}
+
 // Modifie une série ET toutes celles qui suivent dans le même exercice, qui
 // n'ont pas encore été faites (les séries validées avant setIndex ne sont
 // jamais touchées, puisqu'on ne modifie que la série en cours et le futur).
 // Ça évite de garder le pré-remplissage de la séance précédente sur les
 // séries suivantes une fois qu'on a corrigé la charge en cours de séance.
-// La propagation reste dans la même catégorie : corriger un échauffement
-// ne touche que les échauffements suivants, jamais les séries de travail
-// (et inversement).
+// Un échauffement ne propage rien (chacun a sa charge, choisie à l'ajout),
+// sauf du côté droit au côté gauche d'une même paire.
 // `doneSetCount` (optionnel) : les séries suivantes déjà validées (voir
 // sessionRunner.js#validateCurrentSet) ne sont jamais écrasées, seulement
 // celles encore à faire. Sert quand on corrige une série déjà faite
@@ -277,11 +301,12 @@ export function updateSet(sessions, sessionId, exerciseId, setIndex, changes, do
     const warmup = isWarmupSet(entry.sets[setIndex])
     return {
       ...entry,
-      sets: entry.sets.map((set, i) =>
-        i >= setIndex && isWarmupSet(set) === warmup && (i === setIndex || i >= doneSetCount)
-          ? { ...set, ...changes }
-          : set,
-      ),
+      sets: entry.sets.map((set, i) => {
+        if (i === setIndex) return { ...set, ...changes }
+        if (i < setIndex || i < doneSetCount || isWarmupSet(set) !== warmup) return set
+        const samePair = i === setIndex + 1 && set.side === 'gauche'
+        return warmup && !samePair ? set : { ...set, ...changes }
+      }),
     }
   })
 }
@@ -335,11 +360,14 @@ export function addWarmupSet(sessions, sessionId, exerciseId, { weight, reps, un
 // n'est pas le déroulé guidé (ex. "Modifier ma séance" pendant le repos,
 // voir ExerciseView.jsx) : là, les séries suivantes peuvent déjà avoir été
 // faites avec des valeurs différentes, qu'il ne faut surtout pas écraser.
+// Exception : corriger une série validée d'une séance en cours réaligne
+// celles qui restent à faire (voir alignRemainingSets).
 export function updateSingleSet(sessions, sessionId, exerciseId, setIndex, changes) {
-  return mapEntry(sessions, sessionId, exerciseId, (entry) => ({
-    ...entry,
-    sets: entry.sets.map((set, i) => (i === setIndex ? { ...set, ...changes } : set)),
-  }))
+  const isLive = getSessionById(sessions, sessionId)?.phase !== 'finished'
+  return mapEntry(sessions, sessionId, exerciseId, (entry) => {
+    const next = { ...entry, sets: entry.sets.map((set, i) => (i === setIndex ? { ...set, ...changes } : set)) }
+    return isLive && setIndex < (entry.doneSetCount ?? 0) ? alignRemainingSets(next) : next
+  })
 }
 
 // Ressenti optionnel sur un exercice complété : { value: 'difficile' | 'ok'

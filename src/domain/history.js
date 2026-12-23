@@ -9,6 +9,15 @@ function toLocalDayKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
+// Exercice réellement fait dans cette séance (au moins une série validée).
+// Une séance ouverte puis abandonnée garde ses séries pré-remplies : sans ce
+// contrôle, elles passaient pour "la dernière fois". Les séances d'avant
+// l'introduction des phases n'ont pas cette information : on les garde.
+function wasExerciseDone(session, entry) {
+  if (!session.phase) return true
+  return (session.completedExerciseIds ?? []).includes(entry.exerciseId) || entry.doneSetCount > 0
+}
+
 // Dernière performance enregistrée sur un exercice donné, tous templates
 // confondus. Sert à pré-remplir les champs quand on relance une séance
 // (fonctionnalité 3), et à évaluer la suggestion de hausse de charge (voir
@@ -20,7 +29,7 @@ export function getLastPerformance(sessions, exerciseId) {
 
   for (const session of sorted) {
     const entry = session.entries.find((e) => e.exerciseId === exerciseId)
-    const sets = entry ? getWorkSets(entry.sets) : []
+    const sets = entry && wasExerciseDone(session, entry) ? getWorkSets(entry.sets) : []
     if (sets.length > 0) {
       return { date: session.date, sets, feeling: entry.feeling ?? null }
     }

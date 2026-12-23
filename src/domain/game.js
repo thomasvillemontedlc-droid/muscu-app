@@ -1,3 +1,4 @@
+import { getQuizXp } from './quiz.js'
 import { getExerciseUnit, isBodyweightExercise, resolveExerciseCanonicalKey } from './muscleGroups.js'
 import { getActivitiesXp } from './activities.js'
 import { hasMealNotes } from './foods.js'
@@ -39,7 +40,7 @@ export function getTotalPoints(data, now = new Date()) {
     bonus += getWeekBonus(rank)
     previous = week
   }
-  return sessions + journal + bonus + getActivitiesXp(data.activities) + getQuestPoints(data, now)
+  return sessions + journal + bonus + getActivitiesXp(data.activities) + getQuestPoints(data, now) + getQuizXp(data)
 }
 
 // Niveau 1 à 0 point ; passer du niveau n au suivant coûte 200 + 50 × (n − 1)

@@ -60,6 +60,8 @@ import { ExerciseSettings, WeightField } from '../../components/WeightField.jsx'
 import { formatPerformanceSummary, formatSet, getSetLabel, getSetPosition } from '../../lib/formatSet.js'
 import { GripPicker } from '../../components/GripPicker.jsx'
 import { HoldTargetPicker } from '../../components/HoldTargetPicker.jsx'
+import { RestQuiz } from '../../components/RestQuiz.jsx'
+import { TestFeature } from '../../components/TestFeature.jsx'
 import { SidePicker } from '../../components/SidePicker.jsx'
 import { ReplaceExerciseSheet } from '../../components/ReplaceExerciseSheet.jsx'
 import { formatDecimal, roundToHalf } from '../../lib/formatNumber.js'
@@ -698,6 +700,24 @@ export function ExerciseView({ session, data, setData }) {
   // dépassement).
   const countUpRest = isTimeBased
   if (timer && (!timer.isOvershoot || countUpRest) && !restCompact) {
+    const restImage = (
+      <button
+        type="button"
+        className="rest-page__next-image-trigger"
+        onClick={() => setRestImageOpen(true)}
+        aria-label="Agrandir l'image de l'exercice"
+      >
+        <ExerciseImage key={entry.exerciseName} name={entry.exerciseName} className="rest-page__next-image" />
+      </button>
+    )
+    // Même exercice : on connaît déjà l'image, la carte prend sa place et le
+    // chrono reste visible. Nouvel exercice : l'image d'abord, la carte après.
+    const quizReplacesImage = doneSetCount > 0 && isFeatureOn(data, 'quiz')
+    const restQuiz = (fallback) => (
+      <TestFeature id="quiz">
+        <RestQuiz key={session.restStartedAt} session={session} exerciseName={entry.exerciseName} fallback={fallback} />
+      </TestFeature>
+    )
     return (
       <div className="page rest-page">
         {navButtons}
@@ -709,14 +729,7 @@ export function ExerciseView({ session, data, setData }) {
             qu'au-dessus) pour tenir dans la faible hauteur disponible. */}
         <div className="rest-page__body">
           <div className="rest-page__next">
-            <button
-              type="button"
-              className="rest-page__next-image-trigger"
-              onClick={() => setRestImageOpen(true)}
-              aria-label="Agrandir l'image de l'exercice"
-            >
-              <ExerciseImage key={entry.exerciseName} name={entry.exerciseName} className="rest-page__next-image" />
-            </button>
+            {quizReplacesImage ? restQuiz(restImage) : restImage}
             {/* "Prochain exercice" seulement si on change vraiment
                 d'exercice : sinon c'est la série suivante du même. */}
             <p className="rest-page__next-label">{doneSetCount > 0 ? 'Série suivante' : 'Prochain exercice'}</p>
@@ -727,6 +740,7 @@ export function ExerciseView({ session, data, setData }) {
           </div>
           <RestBanner timer={timer} onAdjust={handleAdjustRest} nextLastPerformance={lastSummary} countUp={countUpRest} />
             {isTimeBased && <HoldTargetPicker session={session} entry={entry} setData={setData} seconds={set.reps} />}
+          {!quizReplacesImage && restQuiz(null)}
         </div>
         {restImageOpen && <ExerciseImageOverlay name={entry.exerciseName} onClose={() => setRestImageOpen(false)} />}
         <TourStep

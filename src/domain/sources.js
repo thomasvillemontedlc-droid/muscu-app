@@ -105,4 +105,16 @@ export const SOURCES = {
     trust: 'solide',
     url: 'https://www.santepubliquefrance.fr/determinants-de-sante/nutrition-et-activite-physique/documents/rapport-synthese/recommandations-relatives-a-l-alimentation-a-l-activite-physique-et-a-la-sedentarite-pour-les-adultes',
   },
+  etirements2021: {
+    label: 'Afonso et coll., 2021',
+    says: "S'étirer après l'effort : pas d'effet visible sur les courbatures ni sur la récupération de force.",
+    trust: 'moyen',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8133317/',
+  },
+  course2022: {
+    label: 'Schumann et coll., 2022 (43 études)',
+    says: "Ajouter de l'endurance à la musculation ne freine ni le muscle ni la force maximale.",
+    trust: 'solide',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/34757594/',
+  },
 }

@@ -32,6 +32,11 @@ Faite le 23 décembre 2026. Elle alimente `src/domain/coach.js` (les règles) et
 - **Étirements.** [Afonso 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8133317/) : pas d'effet visible sur les courbatures ni sur la récupération de force. L'app les propose, mais ne doit rien promettre.
 - **Course et musculation.** [Schumann 2022, 43 études](https://pubmed.ncbi.nlm.nih.gov/34757594/) : compatibles pour le muscle et la force. Utile pour la suite avec la course.
 
+## Quiz du repos (`src/domain/quiz.js`)
+
+Le rôle de chaque muscle vient des fiches StatPearls du NCBI : [Pectoraux](https://www.ncbi.nlm.nih.gov/books/NBK545241/), [Dorsaux](https://www.ncbi.nlm.nih.gov/books/NBK448120/), [Trapèzes](https://www.ncbi.nlm.nih.gov/books/NBK482410/), [Deltoïdes](https://www.ncbi.nlm.nih.gov/books/NBK537056/), [Biceps](https://www.ncbi.nlm.nih.gov/books/NBK519538/), [Triceps](https://www.ncbi.nlm.nih.gov/books/NBK554420/), [Brachial](https://www.ncbi.nlm.nih.gov/books/NBK551630/), [Avant-bras](https://www.ncbi.nlm.nih.gov/books/NBK536975/), [Abdominaux](https://www.ncbi.nlm.nih.gov/books/NBK470334/), [Bas du dos](https://www.ncbi.nlm.nih.gov/books/NBK557616/), [Cuisse](https://www.ncbi.nlm.nih.gov/books/NBK482445/), [Ischio-jambiers](https://www.ncbi.nlm.nih.gov/books/NBK546688/), [Grand fessier](https://www.ncbi.nlm.nih.gov/books/NBK538193/), [Moyen fessier](https://www.ncbi.nlm.nih.gov/books/NBK557509/), [Mollets](https://www.ncbi.nlm.nih.gov/books/NBK459362/).
+Les muscles visés par exercice viennent de la base de l'app, pas d'une étude. Les délais de révision (4, 14, 45, 120 jours) sont un choix de l'app.
+
 ## Ce qui est inventé par l'app (pas de la science)
 
 - Seuil "peu de séries" à 5 par semaine.

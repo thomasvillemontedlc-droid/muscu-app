@@ -14,6 +14,7 @@ import { OfflineStatus } from '../components/OfflineStatus.jsx'
 import { BigButton } from '../components/BigButton.jsx'
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx'
 import { AlertDialog } from '../components/AlertDialog.jsx'
+import { TestReport } from '../components/TestReport.jsx'
 import { TourStep } from '../components/TourStep.jsx'
 
 const SCOPE_LABELS = {
@@ -173,6 +174,8 @@ export function SettingsPage() {
           </label>
         ))}
       </section>
+
+      <TestReport />
 
       <section className="settings-section">
         <h2>Sauvegarde</h2>

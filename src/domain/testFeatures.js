@@ -5,6 +5,7 @@
 export const TEST_FEATURES = [
   { id: 'game', name: 'Le jeu', text: 'Points, niveaux, quêtes et camp à faire grandir.' },
   { id: 'coach', name: 'Le bilan', text: "Analyse de tes séances, de ton sommeil et de tes repas, avec des conseils sourcés." },
+  { id: 'quiz', name: 'Le quiz du repos', text: 'Un vrai ou faux par repos, sur tes muscles et ton entraînement.' },
 ]
 
 export function isFeatureOn(data, id) {

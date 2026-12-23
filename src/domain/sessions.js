@@ -2,6 +2,7 @@ import { createId } from '../storage/ids.js'
 import { getExerciseById } from './exercises.js'
 import { getLastPerformance } from './history.js'
 import { getExerciseUnit } from './muscleGroups.js'
+import { getGoalDefaultReps } from './trainingGoal.js'
 import { getFirstWorkSetIndex, getWorkSets, isWarmupSet } from './setKinds.js'
 
 // Fige la répétition pré-remplie comme objectif de LA SÉRIE À VENIR
@@ -40,6 +41,10 @@ export function expandForSides(sets, unilateral) {
 // les charges restant celles de la dernière fois (voir withLastWeights).
 // La séance démarre en phase "prep" (écran de préparation), voir domain/sessionRunner.js pour la suite du déroulé guidé.
 export function startSessionFromTemplate(sessions, template, exercises) {
+  // Objectif force/endurance : repris de la dernière séance qui en avait un,
+  // pour le choisir une fois et pas à chaque séance.
+  const goal = getDefaultGoal(sessions)
+  const goalReps = getGoalDefaultReps(goal)
   const entries = template.exerciseIds.map((exerciseId) => {
     const exercise = getExerciseById(exercises, exerciseId)
     const last = getLastPerformance(sessions, exerciseId)
@@ -48,8 +53,10 @@ export function startSessionFromTemplate(sessions, template, exercises) {
     const defaultsUpdatedAt = template.defaultSetsUpdatedAt?.[exerciseId]
 
     let sets
-    if (!last) sets = fallbackSets
-    else if (defaultSets && defaultsUpdatedAt && defaultsUpdatedAt > last.date) {
+    if (!last) {
+      const useGoalReps = goalReps != null && getExerciseUnit(exercise?.name) !== 'time'
+      sets = useGoalReps ? fallbackSets.map((set) => ({ ...set, reps: goalReps })) : fallbackSets
+    } else if (defaultSets && defaultsUpdatedAt && defaultsUpdatedAt > last.date) {
       sets = withLastWeights(fallbackSets, last.sets)
     } else sets = last.sets
 
@@ -66,7 +73,7 @@ export function startSessionFromTemplate(sessions, template, exercises) {
     templateName: template.name,
     date: new Date().toISOString(),
     entries,
-    goal: null,
+    goal,
     phase: 'prep',
     startedAt: null,
     finishedAt: null,
@@ -96,6 +103,14 @@ function withLastWeights(targetSets, lastSets) {
     const source = lastSets[i] ?? lastSets[fallbackIndex]
     return { ...set, weight: source.weight }
   })
+}
+
+// La dernière séance COMMENCÉE décide : repasser sur "aucun objectif" est
+// donc retenu aussi.
+function getDefaultGoal(sessions) {
+  const started = sessions.filter((s) => s.startedAt != null)
+  if (started.length === 0) return null
+  return started.reduce((latest, s) => (s.date > latest.date ? s : latest)).goal ?? null
 }
 
 // Reprend le dernier temps de repos choisi par l'utilisateur, pour éviter de

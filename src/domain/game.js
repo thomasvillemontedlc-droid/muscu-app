@@ -2,19 +2,19 @@ import { getExerciseUnit, isBodyweightExercise, resolveExerciseCanonicalKey } fr
 import { getDayKey, getSleepMinutes } from './journal.js'
 import { getActiveProgramTemplateIds } from './program.js'
 import { getQuestPoints } from './quests.js'
-import { getSessionStatus } from './sessions.js'
 import { getWorkSets } from './setKinds.js'
 import { isSickWeek } from './sickBreaks.js'
 import { getWeekKey, isCounted } from './weeks.js'
+import { ASSISTED_KEYS, getXpBySession } from './xp.js'
 
 export { getWeekKey, isCounted }
 
 // Le jeu : points, niveaux, série de semaines, records. Tout est RECALCULÉ
 // depuis l'historique (rien à synchroniser, les séances passées comptent, et
-// supprimer une séance retire ses points). Principes : aucun point pour la
-// charge soulevée (ça pousserait à charger trop lourd), et une régularité
+// supprimer une séance retire ses points). XP des exercices : domain/xp.js.
+// Principe : une régularité
 // comptée à la semaine, jamais au jour (ça pousserait à sauter les repos).
-export const POINTS = { exercise: 15, sessionDone: 25, sleep: 10, meals: 10 }
+export const POINTS = { sleep: 10, meals: 10 }
 
 // Prime d'une semaine réussie : 50 points, 25 de plus par semaine réussie
 // d'affilée, plafond 150. La régularité rapporte, mais se gagne dans le temps.
@@ -22,23 +22,8 @@ function getWeekBonus(rank) {
   return Math.min(50 + 25 * (rank - 1), 150)
 }
 
-// Points par exercice terminé, gagnés dès sa validation (donc aussi pendant
-// une séance en cours), plus une prime quand toute la séance est faite. Un
-// exercice où seul l'échauffement a été fait ne rapporte rien.
-export function getSessionPoints(session) {
-  const isDone = getSessionStatus(session) === 'done'
-  // Séances d'avant les phases : pas de liste d'exercices terminés.
-  const completed = session.phase
-    ? session.entries.filter((e) => session.completedExerciseIds?.includes(e.exerciseId))
-    : isDone
-      ? session.entries
-      : []
-  const count = completed.filter((e) => getWorkSets(e.sets).length > 0).length
-  return count * POINTS.exercise + (isDone && count > 0 ? POINTS.sessionDone : 0)
-}
-
 export function getTotalPoints(data, now = new Date()) {
-  const sessions = data.sessions.reduce((sum, s) => sum + getSessionPoints(s), 0)
+  const sessions = [...getXpBySession(data.sessions).values()].reduce((sum, s) => sum + s.points, 0)
   const journal = Object.values(data.journal ?? {}).reduce(
     (sum, day) => sum + (getSleepMinutes(day) != null ? POINTS.sleep : 0) + (day.meals?.trim() ? POINTS.meals : 0),
     0,
@@ -158,7 +143,7 @@ export function getWeekStreak(data, now = new Date()) {
 }
 
 // Machines d'assistance : plus de poids = plus facile, donc pas de record.
-export const NO_RECORD_KEYS = new Set(['tractions-assistees-a-la-machine', 'dips-assistes-a-la-machine'])
+export const NO_RECORD_KEYS = ASSISTED_KEYS
 
 function getBest(entry, field) {
   return Math.max(0, ...getWorkSets(entry.sets).filter((s) => s.reps > 0).map((s) => s[field] ?? 0))
@@ -203,12 +188,14 @@ export function getSessionReward(data, session) {
   const week = getWeekStreak(after, at)
   const weekWon = week.won && !getWeekStreak(before, at).won
   const total = getTotalPoints(after, at)
-  const points = getSessionPoints(session)
+  const { points, exercises, bonus } = getXpBySession(after.sessions).get(session.id)
   const weekBonus = weekWon ? getWeekBonus(week.streak) : 0
   // Quêtes terminées par cette séance.
   const questPoints = getQuestPoints(after, at) - getQuestPoints(before, at)
   return {
     points,
+    exercises,
+    sessionBonus: bonus,
     weekBonus,
     questPoints,
     level: getLevel(total),

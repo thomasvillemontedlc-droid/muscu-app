@@ -11,6 +11,8 @@ import {
 import { formatPerformanceSummary, getSetPosition } from '../../lib/formatSet.js'
 import { ReplaceExerciseSheet } from '../../components/ReplaceExerciseSheet.jsx'
 import { getDisplayedSetCount, setEntryFeeling, setEntryUnilateral, setSetCount } from '../../domain/sessions.js'
+import { isFeatureOn } from '../../domain/testFeatures.js'
+import { getXpBySession } from '../../domain/xp.js'
 import { useRestTimer } from '../../hooks/useRestTimer.js'
 import { RestBanner } from '../../components/RestBanner.jsx'
 import { ExercisePicker } from '../../components/ExercisePicker.jsx'
@@ -33,6 +35,10 @@ export function PickExerciseView({ session, data, setData }) {
   // Exercice terminé dont on corrige les séries sur place (toucher son nom),
   // sans y retourner série par série.
   const [editingDoneId, setEditingDoneId] = useState(null)
+  // XP gagnée par exercice terminé (jeu allumé seulement).
+  const xp = isFeatureOn(data, 'game')
+    ? new Map(getXpBySession(data.sessions).get(session.id).exercises.map((e) => [e.exerciseId, e]))
+    : null
   const replacingEntry = session.entries.find((e) => e.exerciseId === replacingId)
   // Exercice quitté en cours de route ("Tous les exercices" conserve
   // currentExerciseId) : mis en avant, et c'est aussi le prochain pour le
@@ -158,6 +164,12 @@ export function PickExerciseView({ session, data, setData }) {
                   />
                   <BigButton onClick={() => setEditingDoneId(null)}>Valider la correction</BigButton>
                 </>
+              )}
+              {done && xp?.has(entry.exerciseId) && (
+                <p className="pick-exercise-list__xp">
+                  +{xp.get(entry.exerciseId).points} XP
+                  {xp.get(entry.exerciseId).reasons.map((reason) => ` · ${reason}`)}
+                </p>
               )}
               {done && (
                 <FeelingPicker feeling={entry.feeling} onChange={(feeling) => handleFeelingChange(entry.exerciseId, feeling)} />

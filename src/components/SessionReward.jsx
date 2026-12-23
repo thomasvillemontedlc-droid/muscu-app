@@ -16,6 +16,28 @@ export function SessionReward({ data, session }) {
       {reward.leveledUp && <p className="session-reward__event">⬆️ Niveau {reward.level.level} atteint</p>}
       {reward.weekWon && <p className="session-reward__event">🔥 {formatStreak(reward.week.streak)} : +{reward.weekBonus}</p>}
       {reward.questPoints > 0 && <p className="session-reward__event">🎯 Quête terminée : +{reward.questPoints}</p>}
+      <ul className="session-reward__records">
+        {reward.exercises.map((e) => (
+          <li key={e.exerciseId}>
+            <span>
+              {e.exerciseName}
+              {e.reasons.length > 0 && <small> · {e.reasons.join(', ')}</small>}
+            </span>
+            <strong>+{e.points}</strong>
+          </li>
+        ))}
+        {reward.sessionBonus > 0 && (
+          <li>
+            <span>Séance complète</span>
+            <strong>+{reward.sessionBonus}</strong>
+          </li>
+        )}
+      </ul>
+      {!session.goal && (
+        <p className="session-reward__bricks">
+          Choisis Force ou Endurance dans « Ajuster avant de commencer » : progresser dans ce sens rapporte plus.
+        </p>
+      )}
       {reward.records.length > 0 && (
         <ul className="session-reward__records">
           {reward.records.map((r) => (

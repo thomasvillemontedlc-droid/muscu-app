@@ -5501,3 +5501,212 @@ circle.pulley-guide__body {
     font-size: 4.5rem;
   }
 }
+
+/* Aliments précis, protéines, autres sports (journal). */
+.journal-card select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.food-list,
+.meal-items,
+.activity-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.food-list button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 4px;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+
+.food-list small,
+.meal-item small {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.food-chip--open {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.food-family {
+  margin-top: 14px;
+}
+
+.food-family h3 {
+  margin: 0 0 8px;
+}
+
+.food-family .food-list {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.meal-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.meal-item__name {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.meal-item__portion {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 10px;
+}
+
+.meal-item__portion > button,
+.meal-item__remove {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.meal-item__remove {
+  border: none;
+  background: none;
+  color: var(--color-muted);
+}
+
+.meal-item__portion > button:disabled {
+  opacity: 0.35;
+}
+
+.meal-item__portion label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.meal-item__portion input {
+  width: 84px;
+  text-align: center;
+}
+
+.meal-search__label {
+  display: block;
+}
+
+.protein-target {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--color-surface-2);
+}
+
+.protein-target__total {
+  margin: 0;
+}
+
+.protein-target__total strong {
+  font-size: 1.3rem;
+}
+
+.protein-target__track {
+  display: block;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 4px;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.protein-target__track span {
+  display: block;
+  height: 100%;
+  background: var(--color-primary);
+}
+
+.protein-target summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-accent-text);
+  font-weight: 600;
+}
+
+.profile-fields,
+.custom-food__fields,
+.activity-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+
+.profile-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.profile-fields span,
+.custom-food__fields span,
+.activity-form label span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.custom-food .food-chip {
+  margin-top: 10px;
+}
+
+.activity-form__wide {
+  grid-column: 1 / -1;
+}
+
+.activity-form button:disabled {
+  opacity: 0.4;
+}
+
+.activity-list {
+  margin-bottom: 12px;
+}
+
+.activity-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.activity-list li span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

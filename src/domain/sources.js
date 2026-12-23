@@ -81,6 +81,12 @@ export const SOURCES = {
     trust: 'moyen',
     url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/',
   },
+  proteinesAnses: {
+    label: 'Anses, protéines',
+    says: "0,83 g par kilo et par jour couvre le besoin d'un adulte en bonne santé.",
+    trust: 'solide',
+    url: 'https://www.anses.fr/fr/content/proteines-role-sources-et-apports-recommandes',
+  },
   proteines2018: {
     label: 'Morton et coll., 2018 (49 essais)',
     says: "Plus de protéines aide un peu à prendre du muscle, jusqu'à environ 1,6 g par kilo et par jour. Au-delà, pas de gain net.",

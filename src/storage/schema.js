@@ -31,6 +31,11 @@ export function createEmptyData() {
     // Journal quotidien (domain/journal.js) : sommeil et repas, une entrée
     // par jour local ("2026-12-23").
     journal: {},
+    // Sorties hors musculation (domain/activities.js).
+    activities: [],
+    // Aliments ajoutés à la main et portions habituelles (domain/meals.js).
+    customFoods: [],
+    foodPortions: {},
     // Séances prévues par semaine (domain/game.js#withWeekTarget).
     weekTargets: {},
     // Chantiers lancés, coffres ouverts, objets trouvés (domain/camp.js).

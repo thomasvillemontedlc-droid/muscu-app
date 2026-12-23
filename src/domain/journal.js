@@ -1,7 +1,8 @@
+import { formatActivity, getDayActivities } from './activities.js'
 import { formatSet } from '../lib/formatSet.js'
 
 // Journal quotidien (data.journal) : { "2026-12-23": { bedTime, wakeTime,
-// meals, protein } }. La nuit est rangée au jour du RÉVEIL. Tous les champs
+// meals, items, protein } }. La nuit est rangée au jour du RÉVEIL. Tous les champs
 // sont optionnels : on note ce qu'on veut, en quelques secondes.
 
 export const PROTEIN_OPTIONS = [
@@ -81,7 +82,10 @@ export function buildDaySummary(data, dayKey) {
   }
   if (sessions.length === 0) lines.push('Pas de séance de musculation.')
 
+  for (const activity of getDayActivities(data.activities, dayKey)) lines.push(`Autre sport : ${formatActivity(activity)}`)
+
   if (entry.meals?.trim()) lines.push(`Repas : ${entry.meals.trim()}`)
+  if (entry.items?.length) lines.push(`Aliments : ${entry.items.map((i) => `${i.name} (${i.grams} g)`).join(' ; ')}`)
   const protein = PROTEIN_OPTIONS.find((o) => o.value === entry.protein)
   if (protein) lines.push(`Assez de protéines selon moi : ${protein.label.toLowerCase()}`)
   return lines.join('\n')

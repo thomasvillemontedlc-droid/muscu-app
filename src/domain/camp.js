@@ -1,3 +1,4 @@
+import { hasMealNotes } from './foods.js'
 import { getWonWeeks, isCounted } from './game.js'
 import { getSleepMinutes } from './journal.js'
 import { getExerciseMuscles } from './muscleGroups.js'
@@ -60,7 +61,7 @@ function getAllBricks(data) {
   }
   for (const day of Object.values(data.journal ?? {})) {
     if (getSleepMinutes(day) != null) total.sleep = (total.sleep ?? 0) + 1
-    if (day.meals?.trim()) total.food = (total.food ?? 0) + 1
+    if (hasMealNotes(day)) total.food = (total.food ?? 0) + 1
   }
   return total
 }

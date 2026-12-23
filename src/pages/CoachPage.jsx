@@ -5,6 +5,7 @@ import { buildCoachText, describeSleepLink, getCoachReport, TARGET_SETS } from '
 import { formatSleep } from '../domain/journal.js'
 import { SOURCES } from '../domain/sources.js'
 import { formatDecimal } from '../lib/formatNumber.js'
+import { ProfileFields } from '../components/ProfileFields.jsx'
 import { SickBreak } from '../components/SickBreak.jsx'
 import { BigButton } from '../components/BigButton.jsx'
 
@@ -51,7 +52,6 @@ export function CoachPage() {
   const { data, setData } = useAppDataContext()
   const [notice, setNotice] = useState(null)
   const report = getCoachReport(data)
-  const weight = data.settings?.bodyWeightKg ?? ''
 
   async function handleCopy() {
     try {
@@ -60,11 +60,6 @@ export function CoachPage() {
     } catch {
       setNotice('Copie refusée par le navigateur.')
     }
-  }
-
-  function handleWeight(e) {
-    const kg = Number(e.target.value)
-    setData((current) => ({ ...current, settings: { ...current.settings, bodyWeightKg: kg > 0 ? kg : null } }))
   }
 
   return (
@@ -183,10 +178,9 @@ export function CoachPage() {
       </section>
 
       <section className="journal-card">
-        <label>
-          <span className="journal-card__label">Ton poids en kg (facultatif, pour le repère de protéines)</span>
-          <input type="number" inputMode="decimal" min="30" max="250" value={weight} onChange={handleWeight} />
-        </label>
+        <h2>Ton profil</h2>
+        <p className="journal-card__hint">Facultatif. Il règle ton repère de protéines.</p>
+        <ProfileFields data={data} setData={setData} />
       </section>
 
       <BigButton variant="secondary" onClick={handleCopy}>

@@ -11,16 +11,19 @@ import {
   shiftDayKey,
   updateJournalDay,
 } from '../domain/journal.js'
-import { FOODS, getDayFoods, toggleFood } from '../domain/foods.js'
+import { isFeatureOn } from '../domain/testFeatures.js'
 import { BigButton } from '../components/BigButton.jsx'
 import { FormPicker } from '../components/FormPicker.jsx'
+import { MealFoods, MealText } from '../components/MealFoods.jsx'
+import { OtherSports } from '../components/OtherSports.jsx'
+import { ProteinTarget } from '../components/ProteinTarget.jsx'
 import { TestFeature } from '../components/TestFeature.jsx'
 
 // Hauteur pleine des barres de la semaine.
 const FULL_BAR_MINUTES = 10 * 60
 
-// Journal quotidien : sommeil (heures de coucher et de réveil) et repas en
-// texte libre. Volontairement court, tout est optionnel et enregistré à la
+// Journal quotidien : sommeil (heures de coucher et de réveil), autres sports
+// et repas, en texte libre ou aliment par aliment. Volontairement court, tout est optionnel et enregistré à la
 // saisie. Voir domain/journal.js.
 export function JournalPage() {
   const { data, setData } = useAppDataContext()
@@ -122,33 +125,14 @@ export function JournalPage() {
         </section>
       </TestFeature>
 
+      <OtherSports key={dayKey} data={data} setData={setData} dayKey={dayKey} />
+
       <section className="journal-card">
         <h2>Repas</h2>
-        <textarea
-          rows={4}
-          value={entry.meals ?? ''}
-          onChange={(e) => update({ meals: e.target.value })}
-          placeholder="Ex : midi poulet riz, soir omelette et pain"
-          aria-label="Ce que tu as mangé"
-        />
+        <MealText data={data} setData={setData} dayKey={dayKey} suggest={isFeatureOn(data, 'coach')} />
         <TestFeature id="coach">
-          <p className="journal-card__label">Au menu (reconnu dans ton texte, corrige en touchant)</p>
-          <div className="food-chips">
-            {FOODS.map((food) => {
-              const on = getDayFoods(entry).has(food.id)
-              return (
-                <button
-                  key={food.id}
-                  type="button"
-                  className={on ? 'food-chip food-chip--on' : 'food-chip'}
-                  aria-pressed={on}
-                  onClick={() => update({ foods: toggleFood(entry, food.id) })}
-                >
-                  {food.name}
-                </button>
-              )
-            })}
-          </div>
+          <MealFoods key={dayKey} data={data} setData={setData} dayKey={dayKey} />
+          <ProteinTarget data={data} setData={setData} entry={entry} />
         </TestFeature>
         <p className="journal-card__label">Assez de protéines ?</p>
         <div className="journal-choices">

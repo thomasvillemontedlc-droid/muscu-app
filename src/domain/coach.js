@@ -1,3 +1,4 @@
+import { getProfile, getProteinTarget, getSportDaysPerWeek } from './meals.js'
 import { getFoodWeek } from './foods.js'
 import { getWeekStreak, isCounted, NO_RECORD_KEYS } from './game.js'
 import { getActiveGym, isExerciseAvailable } from './gym.js'
@@ -31,7 +32,6 @@ const MAIN_MUSCLES = ['pectoraux', 'dorsaux', 'deltoides', 'biceps', 'triceps', 
 export const TARGET_SETS = 10
 const LOW_SETS = 5
 const TARGET_SLEEP = 7 * 60
-const PROTEIN_PER_KG = 1.6
 
 const average = (list) => list.reduce((sum, x) => sum + x, 0) / list.length
 
@@ -388,8 +388,8 @@ function checkSleep(data, now, add) {
 
 function checkFood(data, now, add) {
   const today = getDayKey(now)
-  const kg = data.settings?.bodyWeightKg
-  const goal = kg ? ` Ton repère : jusqu'à ${Math.round(kg * PROTEIN_PER_KG)} g par jour.` : ''
+  const target = getProteinTarget(getProfile(data), getSportDaysPerWeek(data, now).value)
+  const goal = target ? ` Ton repère : jusqu'à ${target.grams} g par jour.` : ''
   const answers = Array.from({ length: 14 }, (_, i) => data.journal?.[shiftDayKey(today, -i)]?.protein).filter(Boolean)
   const no = answers.filter((a) => a === 'no').length
   const yes = answers.filter((a) => a === 'yes').length
@@ -399,7 +399,7 @@ function checkFood(data, now, add) {
       title: 'Pas assez de protéines, selon toi',
       text: `${plural(no, 'jour')} sur ${answers.length} notés.${goal}`,
       action: 'Mets une source de protéines à chaque repas : œufs, volaille, poisson, lentilles, pois chiches, fromage blanc.',
-      sources: ['proteines2018', 'proteines2022'],
+      sources: ['proteines2018', 'proteines2022', 'proteinesAnses'],
     })
   } else if (answers.length >= 4 && yes >= answers.length / 2) {
     add({ id: 'protein', kind: 'good', domain: 'food', title: 'Protéines en place', text: `${plural(yes, 'jour')} sur ${answers.length} notés.${goal}`, sources: ['proteines2018'] })

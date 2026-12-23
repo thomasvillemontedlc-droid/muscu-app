@@ -1,4 +1,6 @@
 import { getExerciseUnit, isBodyweightExercise, resolveExerciseCanonicalKey } from './muscleGroups.js'
+import { getActivitiesXp } from './activities.js'
+import { hasMealNotes } from './foods.js'
 import { getDayKey, getSleepMinutes } from './journal.js'
 import { getActiveProgramTemplateIds } from './program.js'
 import { getQuestPoints } from './quests.js'
@@ -25,7 +27,7 @@ function getWeekBonus(rank) {
 export function getTotalPoints(data, now = new Date()) {
   const sessions = [...getXpBySession(data.sessions).values()].reduce((sum, s) => sum + s.points, 0)
   const journal = Object.values(data.journal ?? {}).reduce(
-    (sum, day) => sum + (getSleepMinutes(day) != null ? POINTS.sleep : 0) + (day.meals?.trim() ? POINTS.meals : 0),
+    (sum, day) => sum + (getSleepMinutes(day) != null ? POINTS.sleep : 0) + (hasMealNotes(day) ? POINTS.meals : 0),
     0,
   )
   let rank = 0
@@ -37,7 +39,7 @@ export function getTotalPoints(data, now = new Date()) {
     bonus += getWeekBonus(rank)
     previous = week
   }
-  return sessions + journal + bonus + getQuestPoints(data, now)
+  return sessions + journal + bonus + getActivitiesXp(data.activities) + getQuestPoints(data, now)
 }
 
 // Niveau 1 à 0 point ; passer du niveau n au suivant coûte 200 + 50 × (n − 1)

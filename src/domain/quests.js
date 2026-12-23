@@ -1,4 +1,4 @@
-import { getDayFoods } from './foods.js'
+import { getDayFoods, hasMealNotes } from './foods.js'
 import { getSleepMinutes, shiftDayKey } from './journal.js'
 import { getWorkSets } from './setKinds.js'
 import { getWeekKey, isCounted } from './weeks.js'
@@ -36,7 +36,7 @@ const SLEEP = [
 ]
 
 const FOOD = [
-  { id: 'meals', icon: '📝', name: 'Note tes repas 4 jours', target: 4, count: ({ days }) => count(days, (d) => d.meals?.trim()) },
+  { id: 'meals', icon: '📝', name: 'Note tes repas 4 jours', target: 4, count: ({ days }) => count(days, (d) => hasMealNotes(d)) },
   { id: 'veg', icon: '🥦', name: 'Fruits ou légumes, 5 jours', target: 5, count: ({ days }) => count(days, (d) => getDayFoods(d).has('veg')) },
   { id: 'pulses', icon: '🫘', name: 'Des légumes secs, 2 jours', target: 2, count: ({ days }) => count(days, (d) => getDayFoods(d).has('pulses')) },
   { id: 'fish', icon: '🐟', name: 'Du poisson, 2 jours', target: 2, count: ({ days }) => count(days, (d) => getDayFoods(d).has('fish')) },

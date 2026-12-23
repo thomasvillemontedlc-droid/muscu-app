@@ -14,7 +14,7 @@ export { getWeekKey, isCounted }
 // supprimer une séance retire ses points). Principes : aucun point pour la
 // charge soulevée (ça pousserait à charger trop lourd), et une régularité
 // comptée à la semaine, jamais au jour (ça pousserait à sauter les repos).
-export const POINTS = { sessionDone: 100, sessionPartial: 25, sleep: 10, meals: 10 }
+export const POINTS = { exercise: 15, sessionDone: 25, sleep: 10, meals: 10 }
 
 // Prime d'une semaine réussie : 50 points, 25 de plus par semaine réussie
 // d'affilée, plafond 150. La régularité rapporte, mais se gagne dans le temps.
@@ -22,9 +22,19 @@ function getWeekBonus(rank) {
   return Math.min(50 + 25 * (rank - 1), 150)
 }
 
+// Points par exercice terminé, gagnés dès sa validation (donc aussi pendant
+// une séance en cours), plus une prime quand toute la séance est faite. Un
+// exercice où seul l'échauffement a été fait ne rapporte rien.
 export function getSessionPoints(session) {
-  if (!isCounted(session)) return 0
-  return getSessionStatus(session) === 'done' ? POINTS.sessionDone : POINTS.sessionPartial
+  const isDone = getSessionStatus(session) === 'done'
+  // Séances d'avant les phases : pas de liste d'exercices terminés.
+  const completed = session.phase
+    ? session.entries.filter((e) => session.completedExerciseIds?.includes(e.exerciseId))
+    : isDone
+      ? session.entries
+      : []
+  const count = completed.filter((e) => getWorkSets(e.sets).length > 0).length
+  return count * POINTS.exercise + (isDone && count > 0 ? POINTS.sessionDone : 0)
 }
 
 export function getTotalPoints(data, now = new Date()) {

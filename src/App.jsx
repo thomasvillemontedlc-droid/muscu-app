@@ -12,6 +12,7 @@ import { SessionRunPage } from './pages/SessionRunPage.jsx'
 import { HistoryPage } from './pages/HistoryPage.jsx'
 import { ProgressPage } from './pages/ProgressPage.jsx'
 import { ProgramPage } from './pages/ProgramPage.jsx'
+import { XpBar } from './components/XpBar.jsx'
 import { TestFeature } from './components/TestFeature.jsx'
 import { CampPage } from './pages/CampPage.jsx'
 import { CoachPage } from './pages/CoachPage.jsx'
@@ -30,6 +31,9 @@ function AppLayout() {
     <div className={live ? 'app app--live' : 'app'}>
       {!live && <ThemeToggleButton />}
       <main className="app__content">
+        <TestFeature id="game">
+          <XpBar />
+        </TestFeature>
         <Routes>
           {/* Toujours accessible, même au premier lancement : l'accueil
               vide propose de créer un programme ou une séance (voir

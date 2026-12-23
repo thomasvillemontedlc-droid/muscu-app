@@ -2,17 +2,17 @@ import { Link } from 'react-router-dom'
 import { BUILDINGS, getSessionBricks } from '../domain/camp.js'
 import { getSessionReward } from '../domain/game.js'
 import { formatDecimal } from '../lib/formatNumber.js'
-import { formatStreak, LevelBar } from './GameCard.jsx'
+import { formatStreak } from './GameCard.jsx'
 
 // Récompense en haut de l'écran de fin : points, records battus, semaine
-// réussie, niveau (voir domain/game.js). Rien si la séance est vide.
+// réussie, passage de niveau (voir domain/game.js). Rien si la séance est vide.
 export function SessionReward({ data, session }) {
   const reward = getSessionReward(data, session)
   if (reward.points === 0) return null
   const bricks = getSessionBricks(session)
   return (
     <section className="session-reward">
-      <p className="session-reward__points">+{reward.points + reward.weekBonus + reward.questPoints} points</p>
+      <p className="session-reward__points">+{reward.points + reward.weekBonus + reward.questPoints} XP</p>
       {reward.leveledUp && <p className="session-reward__event">⬆️ Niveau {reward.level.level} atteint</p>}
       {reward.weekWon && <p className="session-reward__event">🔥 {formatStreak(reward.week.streak)} : +{reward.weekBonus}</p>}
       {reward.questPoints > 0 && <p className="session-reward__event">🎯 Quête terminée : +{reward.questPoints}</p>}
@@ -35,7 +35,6 @@ export function SessionReward({ data, session }) {
           </span>
         ))}
       </p>
-      <LevelBar level={reward.level} />
       <Link to="/camp" className="game-card__link">
         <span>🏕️ Voir ton camp</span>
         <span>{reward.weekWon ? <strong className="game-card__todo">Coffre gagné</strong> : '→'}</span>

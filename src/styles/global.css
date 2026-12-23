@@ -4751,7 +4751,6 @@ body {
   background: var(--color-feature-bg);
 }
 
-.level-bar__header,
 .game-card__week {
   display: flex;
   flex-wrap: wrap;
@@ -4760,28 +4759,6 @@ body {
   gap: 2px 12px;
   color: var(--color-muted);
   font-size: 0.85rem;
-}
-
-.level-bar__level {
-  color: var(--color-text);
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.level-bar__track {
-  height: 10px;
-  margin-top: 6px;
-  border-radius: 999px;
-  background: var(--color-surface-2);
-  overflow: hidden;
-}
-
-.level-bar__fill {
-  height: 100%;
-  border-radius: 999px;
-  background: var(--color-primary);
 }
 
 .game-card__week {
@@ -5324,4 +5301,94 @@ body {
 .warmup-adder__field > span {
   color: var(--color-muted);
   font-size: 0.85rem;
+}
+
+/* XP et niveau tout en haut (XpBar.jsx) : dans la bande déjà réservée à
+   l'icône de thème, à sa gauche. En séance, cette bande n'existe pas : la
+   barre prend simplement la première ligne. */
+.xp-bar {
+  margin: -46px 56px 14px 0;
+}
+
+.app--live .xp-bar {
+  margin: 0 0 10px;
+}
+
+.xp-bar__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.xp-bar__level {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.xp-bar__track {
+  height: 8px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+
+.xp-bar__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-primary);
+  transition: width 0.6s ease-out;
+}
+
+/* Fixe : visible même si on a fait défiler la page. */
+.xp-gain {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 56px);
+  left: 50%;
+  z-index: 60;
+  margin: 0;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: #0a0a0b;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: xp-gain 2.6s ease-out forwards;
+}
+
+@keyframes xp-gain {
+  0% { opacity: 0; transform: translate(-50%, 16px) scale(0.8); }
+  12% { opacity: 1; transform: translate(-50%, 0) scale(1.08); }
+  20%, 80% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-gain { animation: none; }
+  .xp-bar__fill { transition: none; }
+}
+
+/* Mini chrono de repos affiché au même endroit : la barre lui laisse la place. */
+.app:has(.mini-rest-timer) .xp-bar {
+  margin-right: 150px;
+}
+
+.app:has(.mini-rest-timer) .xp-bar__level + span {
+  display: none;
+}
+
+@media print {
+  .xp-bar,
+  .xp-gain {
+    display: none;
+  }
 }

@@ -58,6 +58,7 @@ import { SetComparisonTable } from '../../components/SetComparisonTable.jsx'
 import { StepperField } from '../../components/StepperField.jsx'
 import { ExerciseSettings, WeightField } from '../../components/WeightField.jsx'
 import { formatPerformanceSummary, formatSet, getSetLabel, getSetPosition } from '../../lib/formatSet.js'
+import { GripPicker } from '../../components/GripPicker.jsx'
 import { ReplaceExerciseSheet } from '../../components/ReplaceExerciseSheet.jsx'
 import { formatDecimal, roundToHalf } from '../../lib/formatNumber.js'
 import { getFirstWorkSetIndex, isWarmupSet } from '../../domain/setKinds.js'
@@ -718,6 +719,7 @@ export function ExerciseView({ session, data, setData }) {
                 d'exercice : sinon c'est la série suivante du même. */}
             <p className="rest-page__next-label">{doneSetCount > 0 ? 'Série suivante' : 'Prochain exercice'}</p>
             <h2 className="rest-page__next-name">{entry.exerciseName}</h2>
+            <GripPicker session={session} entry={entry} setData={setData} />
             <PulleyGuide exercise={exercise} onNotchChange={handlePulleyNotchChange} />
           </div>
           <RestBanner timer={timer} onAdjust={handleAdjustRest} nextLastPerformance={lastSummary} countUp={countUpRest} />
@@ -807,6 +809,7 @@ export function ExerciseView({ session, data, setData }) {
           Remplacer
         </button>
       </div>
+      <GripPicker session={session} entry={entry} setData={setData} disabled={validating} />
       {replaceOpen && (
         <ReplaceExerciseSheet
           session={session}

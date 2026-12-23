@@ -5710,3 +5710,19 @@ circle.pulley-guide__body {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* Barre / corde... (GripPicker.jsx). */
+.grip-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.rest-page .grip-picker {
+  justify-content: center;
+}
+
+.grip-picker button:disabled {
+  opacity: 0.4;
+}

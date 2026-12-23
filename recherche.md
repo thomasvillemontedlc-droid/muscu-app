@@ -77,3 +77,12 @@ Questions de technique et de santé :
 | Yazio, Cronometer, MacroFactor | Écartés pour l'instant : peser et scanner demande trop d'effort. L'app compte des familles d'aliments |
 
 Les comparatifs d'applications trouvés sont souvent écrits par les éditeurs eux-mêmes. Leurs classements sont à prendre avec recul.
+
+## Défis entre amis : ce qui part en ligne
+
+Schéma et protections : `supabase/schema.sql`. L'app : `src/lib/challengesApi.js`.
+
+- **En ligne :** un numéro de compte, le prénom choisi, les défis, les scores. Pas d'email.
+- **Jamais en ligne :** poids, taille, sommeil, repas, forme, maladie, notes, détail des séances. Pas de défi sur ces sujets.
+- **Effacement :** un défi 30 jours après sa fin, tout le reste avec « Supprimer mon compte ».
+- **Sources :** [connexion sans email](https://supabase.com/docs/guides/auth/auth-anonymous), [limites d'envoi des emails](https://supabase.com/docs/guides/auth/auth-smtp), [protection des tables](https://supabase.com/docs/guides/database/postgres/row-level-security).

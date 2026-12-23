@@ -14,6 +14,9 @@ import { ProgressPage } from './pages/ProgressPage.jsx'
 import { ProgramPage } from './pages/ProgramPage.jsx'
 import { XpBar } from './components/XpBar.jsx'
 import { TestFeature } from './components/TestFeature.jsx'
+import { ChallengeSync } from './components/ChallengeSync.jsx'
+import { ChallengesPage } from './pages/ChallengesPage.jsx'
+import { areChallengesAvailable } from './lib/challengesApi.js'
 import { CampPage } from './pages/CampPage.jsx'
 import { CoachPage } from './pages/CoachPage.jsx'
 import { GymPage } from './pages/GymPage.jsx'
@@ -31,6 +34,7 @@ function AppLayout() {
     <div className={live ? 'app app--live' : 'app'}>
       {!live && <ThemeToggleButton />}
       <main className="app__content">
+        <ChallengeSync />
         <TestFeature id="game">
           <XpBar />
         </TestFeature>
@@ -46,6 +50,9 @@ function AppLayout() {
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/program" element={<ProgramPage />} />
           <Route path="/camp" element={<TestFeature id="game" page><CampPage /></TestFeature>} />
+          {areChallengesAvailable && (
+            <Route path="/defis" element={<TestFeature id="game" page><ChallengesPage /></TestFeature>} />
+          )}
           <Route path="/bilan" element={<TestFeature id="coach" page><CoachPage /></TestFeature>} />
           <Route path="/gym" element={<GymPage />} />
           <Route path="/journal" element={<JournalPage />} />

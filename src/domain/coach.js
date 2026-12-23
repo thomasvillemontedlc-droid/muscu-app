@@ -191,7 +191,7 @@ function pickExercise(data, muscleId, templateIds) {
   return getExercisesForMuscle(muscleId, [], Infinity).find((e) => e.isPrimary && isExerciseAvailable(e.name, gym))?.name
 }
 
-const PAIN = /douleur|\bmal (au|a la|a l|aux|dans)\b|blessure|tendinite|pincement/
+const PAIN = /douleur|\bmal (au|a la|a l|aux|dans|en)\b|blessure|tendinite|pincement/
 const NO_PAIN = /(pas|plus|aucune|sans)( de| d)? ?(douleur|mal|blessure)/
 
 function getPainNotes(sessions, now) {
@@ -238,7 +238,7 @@ function checkSport(data, now, add) {
       id: 'regular', kind: 'fix', domain: 'sport', priority: 90,
       title: 'La régularité passe avant tout',
       text: `${decimal(perWeek)} séance${perWeek >= 2 ? 's' : ''} par semaine en moyenne pour ${target} prévues.`,
-      action: `Vise ${Math.min(target, Math.floor(perWeek) + 1)} séances cette semaine. Si c'est toujours trop, réduis le programme : un petit programme tenu vaut mieux.`,
+      action: `Vise ${plural(Math.min(target, Math.floor(perWeek) + 1), 'séance')} cette semaine. Si c'est toujours trop, réduis le programme : un petit programme tenu vaut mieux.`,
       sources: ['acsm2026'],
     })
   }

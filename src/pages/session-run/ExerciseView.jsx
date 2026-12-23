@@ -18,7 +18,6 @@ import {
 } from '../../domain/sessions.js'
 import { isLastRemainingExercise, suggestExerciseToComplete } from '../../domain/completeSession.js'
 import {
-  getEffectiveWeightStep,
   getOrCreateExercise,
   getPulleySummary,
   setExerciseBarWeight,
@@ -64,6 +63,7 @@ import { ReplaceExerciseSheet } from '../../components/ReplaceExerciseSheet.jsx'
 import { formatDecimal, roundToHalf } from '../../lib/formatNumber.js'
 import { getFirstWorkSetIndex, isWarmupSet } from '../../domain/setKinds.js'
 import { Confetti } from '../../components/Confetti.jsx'
+import { WarmupAdder } from '../../components/WarmupAdder.jsx'
 import { BigButton } from '../../components/BigButton.jsx'
 import { TourStep } from '../../components/TourStep.jsx'
 import { getActiveGym, isExerciseAvailable } from '../../domain/gym.js'
@@ -85,8 +85,7 @@ function ChargeSuggestionCard({ suggestion, onAccept, onDecline }) {
   return (
     <div className="charge-suggestion">
       <p className="charge-suggestion__text">
-        La dernière fois, tu as réussi toutes tes séries avec un ressenti{' '}
-        {suggestion.feelingValue === 'facile' ? 'facile' : 'bien comme ça'}. Passer à combien ?
+        La dernière fois, tu as réussi toutes tes séries avec un ressenti facile. Passer à combien ?
       </p>
       <StepperField
         className="charge-suggestion__input"
@@ -218,23 +217,13 @@ export function ExerciseView({ session, data, setData }) {
     }))
   }
 
-  function handleAddWarmup() {
-    setData({
-      ...data,
-      sessions: addWarmupSet(data.sessions, session.id, entry.exerciseId, {
-        unilateral: exercise?.unilateral ?? false,
-        weightStep: getEffectiveWeightStep(exercise),
-      }),
-    })
-  }
-
-  function handleAddWarmupToEntry(exerciseId) {
+  function handleAddWarmup(exerciseId, values) {
     const targetExercise = data.exercises.find((e) => e.id === exerciseId)
     setData((current) => ({
       ...current,
       sessions: addWarmupSet(current.sessions, session.id, exerciseId, {
+        ...values,
         unilateral: targetExercise?.unilateral ?? false,
-        weightStep: getEffectiveWeightStep(targetExercise),
       }),
     }))
   }
@@ -638,13 +627,11 @@ export function ExerciseView({ session, data, setData }) {
                 {/* Échauffement : seulement pour un exercice pas encore
                     entamé (il s'insère avant les séries de travail). */}
                 {!isCurrentExercise && !(sessionEntry.doneSetCount > 0) && (
-                  <button
-                    type="button"
-                    className="add-set-button add-set-button--warmup"
-                    onClick={() => handleAddWarmupToEntry(sessionEntry.exerciseId)}
-                  >
-                    + Série d'échauffement
-                  </button>
+                  <WarmupAdder
+                    entry={sessionEntry}
+                    exercise={entryExercise}
+                    onAdd={(values) => handleAddWarmup(sessionEntry.exerciseId, values)}
+                  />
                 )}
               </div>
             )
@@ -1007,9 +994,13 @@ export function ExerciseView({ session, data, setData }) {
           )}
 
           {canAddWarmup && (
-            <button type="button" className="add-set-button add-set-button--warmup" onClick={handleAddWarmup} disabled={validating}>
-              + Série d'échauffement
-            </button>
+            <WarmupAdder
+              key={entry.exerciseId}
+              entry={entry}
+              exercise={exercise}
+              onAdd={(values) => handleAddWarmup(entry.exerciseId, values)}
+              disabled={validating}
+            />
           )}
 
           {session.currentSetIndex > 0 && (

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  getEffectiveWeightStep,
   getOrCreateExercise,
   setExerciseBarWeight,
   setExerciseGripWidth,
@@ -43,6 +42,7 @@ import { SetRow, SetRowHeader } from '../../components/SetRow.jsx'
 import { ExerciseSettings } from '../../components/WeightField.jsx'
 import { StepperField } from '../../components/StepperField.jsx'
 import { BigButton } from '../../components/BigButton.jsx'
+import { WarmupAdder } from '../../components/WarmupAdder.jsx'
 import { getActiveGym, isExerciseAvailable } from '../../domain/gym.js'
 
 export function PrepView({ session, data, setData }) {
@@ -86,15 +86,15 @@ export function PrepView({ session, data, setData }) {
     setData({ ...data, exercises, sessions })
   }
 
-  // Série d'échauffement insérée avant les séries de travail (moitié de la
-  // charge, voir domain/sessions.js#addWarmupSet) ; autant qu'on veut.
-  function handleAddWarmup(exerciseId) {
+  // Série d'échauffement insérée avant les séries de travail (charge et
+  // répétitions choisies dans components/WarmupAdder.jsx) ; autant qu'on veut.
+  function handleAddWarmup(exerciseId, values) {
     const exercise = data.exercises.find((e) => e.id === exerciseId)
     setData((current) => ({
       ...current,
       sessions: addWarmupSet(current.sessions, session.id, exerciseId, {
+        ...values,
         unilateral: exercise?.unilateral ?? false,
-        weightStep: getEffectiveWeightStep(exercise),
       }),
     }))
   }
@@ -427,13 +427,11 @@ export function PrepView({ session, data, setData }) {
             <button type="button" className="add-set-button" onClick={() => handleAddSet(entry.exerciseId)}>
               + Ajouter une série
             </button>
-            <button
-              type="button"
-              className="add-set-button add-set-button--warmup"
-              onClick={() => handleAddWarmup(entry.exerciseId)}
-            >
-              + Série d'échauffement
-            </button>
+            <WarmupAdder
+              entry={entry}
+              exercise={entryExercise}
+              onAdd={(values) => handleAddWarmup(entry.exerciseId, values)}
+            />
           </div>
           )
         }}

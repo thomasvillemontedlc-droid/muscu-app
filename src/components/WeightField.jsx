@@ -179,7 +179,7 @@ export function WeightField({
   const ValueField = stepper ? StepperField : NumberField
   const valueFieldProps = stepper ? { step, min: 0, decimal: true } : { decimal: true }
 
-  const stepControl = stepper && (
+  const stepControl = stepper && onStepChange && (
     <div className="weight-field__step">
       {editingStep ? (
         // Le blur est posé sur le wrapper (pas directement sur NumberField)
@@ -238,7 +238,7 @@ export function WeightField({
             {...valueFieldProps}
           />
         </label>
-        {hasBar && (
+        {hasBar && onBarWeightChange && (
           <label>
             <span>Barre (kg)</span>
             <NumberField decimal value={barWeight} onChange={handleBarWeightChange} aria-label="Poids de la barre en kg" />

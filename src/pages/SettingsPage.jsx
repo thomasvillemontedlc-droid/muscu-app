@@ -10,6 +10,7 @@ import { isFeatureOn, setFeature, TEST_FEATURES } from '../domain/testFeatures.j
 import { getActiveGym } from '../domain/gym.js'
 import { downloadJson, getExportFilename } from '../lib/downloadJson.js'
 import { resetTour } from '../storage/tour.js'
+import { OfflineStatus } from '../components/OfflineStatus.jsx'
 import { BigButton } from '../components/BigButton.jsx'
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx'
 import { AlertDialog } from '../components/AlertDialog.jsx'
@@ -261,6 +262,8 @@ export function SettingsPage() {
           conversation une fois là-bas, ce n'est pas automatique.
         </p>
       </section>
+
+      <OfflineStatus />
 
       <section className="settings-section">
         <h2>Aide</h2>

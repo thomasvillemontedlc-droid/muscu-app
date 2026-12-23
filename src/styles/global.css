@@ -5304,3 +5304,24 @@ body {
   font: inherit;
   text-decoration: underline;
 }
+
+/* Réglage d'une série d'échauffement avant de l'ajouter (WarmupAdder.jsx). */
+.warmup-adder {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 14px;
+  border: 1px dashed var(--color-secondary);
+  border-radius: var(--radius);
+}
+
+.warmup-adder .warmup-adder__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.warmup-adder__field > span {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}

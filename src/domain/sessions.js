@@ -286,23 +286,28 @@ export function updateSet(sessions, sessionId, exerciseId, setIndex, changes, do
   })
 }
 
+// Valeurs proposées pour un échauffement : moitié de la charge de la première
+// série de travail (arrondie au pas `weightStep`), mêmes répétitions.
+export function getWarmupDefaults(entry, weightStep = 1) {
+  const firstWork = entry.sets[getFirstWorkSetIndex(entry.sets)] ?? { weight: 0, reps: 0 }
+  const weight = Math.round(firstWork.weight / 2 / weightStep) * weightStep
+  return { weight: Math.round(weight * 100) / 100, reps: firstWork.reps }
+}
+
 // Insère une série d'échauffement (warmup: true, voir domain/setKinds.js)
 // juste avant la première série de travail. Le curseur ne bouge pas : s'il
 // était sur la 1re série de travail, il tombe sur le nouvel échauffement
 // (la série à faire maintenant) ; s'il était sur un échauffement pas encore
-// fait, celui-ci reste à faire en premier. Pré-remplie à la moitié de la charge
-// de la première série de travail (arrondie au pas `weightStep`), mêmes
-// répétitions. Une paire droit/gauche pour un exercice unilatéral.
-export function addWarmupSet(sessions, sessionId, exerciseId, { unilateral = false, weightStep = 1 } = {}) {
+// fait, celui-ci reste à faire en premier. Une paire droit/gauche pour un
+// exercice unilatéral.
+export function addWarmupSet(sessions, sessionId, exerciseId, { weight, reps, unilateral = false }) {
   return sessions.map((s) => {
     if (s.id !== sessionId) return s
     let insertIndex = 0
     const entries = s.entries.map((entry) => {
       if (entry.exerciseId !== exerciseId) return entry
       insertIndex = getFirstWorkSetIndex(entry.sets)
-      const firstWork = entry.sets[insertIndex] ?? { weight: 0, reps: 0 }
-      const weight = Math.round(firstWork.weight / 2 / weightStep) * weightStep
-      const base = { weight: Math.round(weight * 100) / 100, reps: firstWork.reps, targetReps: firstWork.reps, warmup: true }
+      const base = { weight, reps, targetReps: reps, warmup: true }
       const added = expandForSides([base], unilateral)
       const next = { ...entry, sets: [...entry.sets.slice(0, insertIndex), ...added, ...entry.sets.slice(insertIndex)] }
       // Progression mémorisée (voir domain/sessionRunner.js#validateCurrentSet)

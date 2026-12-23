@@ -30,11 +30,7 @@ export function RestBanner({ timer, onAdjust, nextExerciseName, nextLastPerforma
         <span className="rest-timer__label">Repos</span>
         <span className="rest-timer__clock">{formatCount(Math.floor(timer.elapsedMs / 1000))}</span>
         <p className="rest-timer__count-up-hint">Bip à {formatClock(timer.restSeconds * 1000)}</p>
-        {!timer.audioReady && (
-          <p className="rest-timer__audio-locked" role="status">
-            🔇 Touche l'écran pour réactiver le son
-          </p>
-        )}
+        <AudioHint ready={timer.audioReady} />
       </div>
     )
   }
@@ -85,11 +81,7 @@ export function RestBanner({ timer, onAdjust, nextExerciseName, nextLastPerforma
           décompte et l'alarme ne sonneraient pas. N'importe quel toucher le
           réactive (lib/alarm.js#installAudioUnlockListeners) ; disparaît dès
           que le son est de nouveau disponible. */}
-      {!timer.audioReady && (
-        <p className="rest-timer__audio-locked" role="status">
-          🔇 Touche l'écran pour réactiver le son
-        </p>
-      )}
+      <AudioHint ready={timer.audioReady} />
 
       {/* Ajustement libre du repos, en plus des ±15s : sans libellé,
           impossible de deviner à quoi servait ce champ. */}
@@ -127,5 +119,19 @@ export function RestBanner({ timer, onAdjust, nextExerciseName, nextLastPerforma
         </p>
       )}
     </div>
+  )
+}
+
+// Le toucher qui réactive le son est souvent un appui sur un bouton. Si le
+// message disparaissait à ce moment-là, l'écran remonterait sous le doigt et
+// l'appui tomberait à côté : il s'efface donc en gardant sa place.
+function AudioHint({ ready }) {
+  const [wasLocked, setWasLocked] = useState(!ready)
+  if (!ready && !wasLocked) setWasLocked(true)
+  if (ready && !wasLocked) return null
+  return (
+    <p className="rest-timer__audio-locked" role="status" style={ready ? { visibility: 'hidden' } : undefined}>
+      🔇 Touche l'écran pour réactiver le son
+    </p>
   )
 }

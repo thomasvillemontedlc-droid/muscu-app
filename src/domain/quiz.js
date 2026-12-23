@@ -1,10 +1,10 @@
 import { EXERCISE_MUSCLES, resolveExerciseCanonicalKey } from './muscleGroups.js'
 import { SOURCES } from './sources.js'
 
-// Vrai ou faux pendant le repos : une seule carte par repos, liée à
-// l'exercice affiché ou, une fois sur trois, un conseil sourcé. Chaque carte
-// existe en version vraie et en version fausse. Rien d'aléatoire : la même
-// carte reste affichée pendant tout le repos, même écran rouvert.
+// Quiz oui / non pendant le repos : 3 questions par exercice et par séance,
+// deux sur l'exercice affiché, une de conseil sourcé. Chaque carte existe en
+// version vraie et en version fausse. Rien d'aléatoire : la question en cours
+// reste la même, même écran rouvert.
 
 const NAMES = {
   pectoraux: 'les pectoraux',
@@ -106,6 +106,7 @@ const DAY = 86400000
 const REVIEW_DAYS = [4, 14, 45, 120]
 const XP_PER_ANSWER = 2
 const MAX_PAID_PER_SESSION = 5
+export const QUESTIONS_PER_EXERCISE = 3
 // La base range cet exercice dans les mollets : trop approximatif pour en
 // faire une question.
 const EXCLUDED = new Set(['marche-sur-les-talons'])
@@ -164,38 +165,54 @@ function hash(text) {
   return Math.imul(h, 2246822507) >>> 0
 }
 
-// 0 = ratée à revoir, 1 = jamais vue, 2 = réussie à revoir, null = pas encore.
+// 0 = ratée à revoir, 1 = jamais vue, 2 = réussie à revoir, 3 = vue récemment
+// (seulement s'il ne reste rien d'autre).
 function getPriority(seen, now) {
   if (!seen) return 1
   const days = REVIEW_DAYS[Math.min(seen.streak, REVIEW_DAYS.length - 1)]
-  if (now - seen.at < days * DAY) return null
+  if (now - seen.at < days * DAY) return 3
   return seen.ok ? 2 : 0
 }
 
-// Carte de ce repos : { id, text, truth, why, source }, ou null si tout a été
-// vu récemment.
-export function getRestCard(data, rest, exerciseName) {
+// Réponses de cette séance, par exercice : { [exerciseId]: [{ card, answer }] }.
+// Seule la dernière séance est gardée en détail.
+function getSessionAnswers(data, sessionId) {
+  const round = data.quiz?.round
+  return round?.sessionId === sessionId ? round.answers : {}
+}
+
+export function getAnswers(data, sessionId, exerciseId) {
+  return getSessionAnswers(data, sessionId)[exerciseId] ?? []
+}
+
+// Prochaine question pour cet exercice : { id, text, truth, why, source }, ou
+// null si les 3 sont faites (ou s'il n'y a plus de carte neuve à poser dans
+// cette séance).
+export function getNextCard(data, session, { exerciseId, exerciseName }) {
+  const index = getAnswers(data, session.id, exerciseId).length
+  if (index >= QUESTIONS_PER_EXERCISE) return null
+  const asked = new Set(Object.values(getSessionAnswers(data, session.id)).flat().map((a) => a.card.id))
   const seenCards = data.quiz?.cards ?? {}
+  const seed = `${session.id}|${exerciseId}|${index}`
+  const now = Date.parse(session.date)
   const pick = (cards) =>
     cards
-      .map((card) => ({ card, priority: getPriority(seenCards[card.id], rest), order: hash(`${card.id}|${rest}`) }))
-      .filter((c) => c.priority != null)
+      .filter((card) => !asked.has(card.id))
+      .map((card) => ({ card, priority: getPriority(seenCards[card.id], now), order: hash(`${card.id}|${seed}`) }))
       .sort((a, b) => a.priority - b.priority || a.order - b.order)[0]?.card
   const pools = [getExerciseCards(exerciseName), getAdviceCards()]
-  if (hash(`tirage|${rest}`) % 3 === 0) pools.reverse()
+  if (index === QUESTIONS_PER_EXERCISE - 1) pools.reverse()
   const card = pick(pools[0]) ?? pick(pools[1])
   if (!card) return null
-  const truth = !card.no || hash(`vrai|${rest}`) % 2 === 0
+  const truth = !card.no || hash(`vrai|${seed}`) % 2 === 0
   return { id: card.id, text: truth ? card.yes : card.no, truth, why: card.why, source: card.source }
 }
 
-// Réponse déjà donnée pendant ce repos : { card, answer }, sinon null.
-export function getRestAnswer(data, rest) {
-  return data.quiz?.last?.rest === rest ? data.quiz.last : null
-}
-
-export function answerCard(data, { sessionId, rest, card, answer }, now = Date.now()) {
-  if (getRestAnswer(data, rest)) return data
+export function answerCard(data, { sessionId, exerciseId, card, answer }, now = Date.now()) {
+  const all = getSessionAnswers(data, sessionId)
+  const mine = all[exerciseId] ?? []
+  // Double appui ou geste répété : une question ne compte qu'une fois.
+  if (mine.some((a) => a.card.id === card.id)) return data
   const quiz = data.quiz ?? {}
   const ok = answer === card.truth
   const before = quiz.cards?.[card.id]
@@ -208,7 +225,7 @@ export function answerCard(data, { sessionId, rest, card, answer }, now = Date.n
       },
       sessions: { ...quiz.sessions, [sessionId]: (quiz.sessions?.[sessionId] ?? 0) + 1 },
       right: (quiz.right ?? 0) + (ok ? 1 : 0),
-      last: { rest, card, answer },
+      round: { sessionId, answers: { ...all, [exerciseId]: [...mine, { card, answer }] } },
     },
   }
 }

@@ -158,7 +158,7 @@ export function SettingsPage() {
 
       <section className="settings-section">
         <h2>En test</h2>
-        <p>Éteint, l'app reste centrée sur tes séances. Tu peux allumer et éteindre sans rien perdre.</p>
+        <p>Tout est allumé d'office. Éteins ce qui te gêne : l'app reste centrée sur tes séances, et tu ne perds rien.</p>
         {TEST_FEATURES.map((feature) => (
           <label key={feature.id} className="test-feature">
             <input

@@ -118,6 +118,7 @@ export function ExerciseView({ session, data, setData }) {
   // pareil pendant que ce bool est vrai, rien d'autre ne change tant
   // qu'on ne touche pas explicitement à la liste d'exercices.
   const [editingSession, setEditingSession] = useState(false)
+  const [quizOpenFor, setQuizOpenFor] = useState(null)
   const [restImageOpen, setRestImageOpen] = useState(false)
   const [replaceOpen, setReplaceOpen] = useState(false)
   // Choix explicite grand/compact pour le repos en cours, valable seulement
@@ -710,14 +711,9 @@ export function ExerciseView({ session, data, setData }) {
         <ExerciseImage key={entry.exerciseName} name={entry.exerciseName} className="rest-page__next-image" />
       </button>
     )
-    // Même exercice : on connaît déjà l'image, la carte prend sa place et le
-    // chrono reste visible. Nouvel exercice : l'image d'abord, la carte après.
-    const quizReplacesImage = doneSetCount > 0 && isFeatureOn(data, 'quiz')
-    const restQuiz = (fallback) => (
-      <TestFeature id="quiz">
-        <RestQuiz key={session.restStartedAt} session={session} exerciseName={entry.exerciseName} fallback={fallback} />
-      </TestFeature>
-    )
+    // Quiz ouvert pour ce repos seulement : il se referme avec lui. L'image lui
+    // laisse la place, pour garder le chrono et la question à l'écran.
+    const quizOpen = quizOpenFor === session.restStartedAt && isFeatureOn(data, 'quiz')
     return (
       <div className="page rest-page">
         {navButtons}
@@ -729,7 +725,7 @@ export function ExerciseView({ session, data, setData }) {
             qu'au-dessus) pour tenir dans la faible hauteur disponible. */}
         <div className="rest-page__body">
           <div className="rest-page__next">
-            {quizReplacesImage ? restQuiz(restImage) : restImage}
+            {!quizOpen && restImage}
             {/* "Prochain exercice" seulement si on change vraiment
                 d'exercice : sinon c'est la série suivante du même. */}
             <p className="rest-page__next-label">{doneSetCount > 0 ? 'Série suivante' : 'Prochain exercice'}</p>
@@ -739,8 +735,16 @@ export function ExerciseView({ session, data, setData }) {
             <PulleyGuide exercise={exercise} onNotchChange={handlePulleyNotchChange} />
           </div>
           <RestBanner timer={timer} onAdjust={handleAdjustRest} nextLastPerformance={lastSummary} countUp={countUpRest} />
-            {isTimeBased && <HoldTargetPicker session={session} entry={entry} setData={setData} seconds={set.reps} />}
-          {!quizReplacesImage && restQuiz(null)}
+          <TestFeature id="quiz">
+            <RestQuiz
+              key={`${session.restStartedAt}-${entry.exerciseId}`}
+              session={session}
+              entry={entry}
+              open={quizOpen}
+              onOpenChange={(open) => setQuizOpenFor(open ? session.restStartedAt : null)}
+            />
+          </TestFeature>
+          {isTimeBased && <HoldTargetPicker session={session} entry={entry} setData={setData} seconds={set.reps} />}
         </div>
         {restImageOpen && <ExerciseImageOverlay name={entry.exerciseName} onClose={() => setRestImageOpen(false)} />}
         <TourStep

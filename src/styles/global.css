@@ -5879,3 +5879,42 @@ circle.pulley-guide__body {
 .quiz-card--wrong p {
   margin-bottom: 4px;
 }
+
+/* Quiz : bouton discret sous le chrono, puis la carte. La marge basse laisse
+   la carte au-dessus du bouton fixe quand on la fait défiler à l'écran. */
+.rest-quiz {
+  width: 100%;
+  scroll-margin-bottom: 96px;
+}
+
+.rest-quiz__open {
+  display: block;
+  min-height: var(--touch-min);
+  margin: 4px auto 12px;
+  padding: 0 22px;
+  border: 1px solid var(--color-accent-text);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+}
+
+.rest-quiz__done {
+  margin: 4px 0 12px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.quiz-card__next {
+  width: 100%;
+  min-height: var(--touch-min);
+  margin: 6px 0;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+}

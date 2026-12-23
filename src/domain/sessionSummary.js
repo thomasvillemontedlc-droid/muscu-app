@@ -259,7 +259,9 @@ export function getRemainingSessionEstimate(session, sessions = null) {
 // être mis en avant à l'affichage. progressKg est en kg pour un exercice
 // classique, en secondes pour un exercice "au temps" (voir progressUnit).
 export function buildSessionSummary(sessions, session) {
-  const otherSessions = sessions.filter((s) => s.id !== session.id)
+  // Seulement les séances d'AVANT : sinon, revoir une ancienne séance dans
+  // l'historique la compare à une plus récente.
+  const otherSessions = sessions.filter((s) => s.id !== session.id && s.date < session.date)
   const completedIds = session.completedExerciseIds ?? []
 
   const items = session.entries

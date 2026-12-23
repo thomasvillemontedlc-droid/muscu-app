@@ -131,6 +131,20 @@ function migrate(data) {
     migrated = { ...migrated, journal: migrated.journal ?? {} }
   }
 
+  // v13 -> v14 : un exercice ajouté deux fois à une séance y créait une copie
+  // (voir domain/sessionRunner.js#addExerciseEntryToSession). On garde la
+  // première, la seule que le déroulé de séance remplissait.
+  if (previousVersion < 14) {
+    migrated = {
+      ...migrated,
+      sessions: migrated.sessions.map((session) => {
+        const ids = session.entries.map((e) => e.exerciseId)
+        const entries = session.entries.filter((e, i) => ids.indexOf(e.exerciseId) === i)
+        return entries.length === ids.length ? session : { ...session, entries }
+      }),
+    }
+  }
+
   // v11 -> v12 : "Ma salle" (domain/gym.js), aucune salle au départ.
   if (previousVersion < 12) {
     migrated = { ...migrated, gyms: migrated.gyms ?? [], activeGymId: migrated.activeGymId ?? null }

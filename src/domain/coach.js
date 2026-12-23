@@ -1,7 +1,7 @@
 import { getFoodWeek } from './foods.js'
 import { getWeekStreak, isCounted, NO_RECORD_KEYS } from './game.js'
 import { getActiveGym, isExerciseAvailable } from './gym.js'
-import { formatSleep, getDayKey, getSleepMinutes, shiftDayKey } from './journal.js'
+import { dayKeyToDate, formatSleep, getDayKey, getSleepMinutes, shiftDayKey } from './journal.js'
 import {
   getExerciseMuscles,
   getExercisesForMuscle,
@@ -10,6 +10,7 @@ import {
   resolveExerciseCanonicalKey,
 } from './muscleGroups.js'
 import { getWorkSets } from './setKinds.js'
+import { countSickDays, getRecovery, isSickNow } from './sickBreaks.js'
 
 // Le bilan : règles simples et lisibles sur les 4 dernières semaines. Chaque
 // constat cite ses sources (domain/sources.js), et rien n'est conclu sans
@@ -51,15 +52,23 @@ function getRecentSessions(data, now, days) {
     .sort((a, b) => a.date.localeCompare(b.date))
 }
 
+// Semaines où l'on pouvait s'entraîner sur les 4 dernières : sans les jours
+// d'avant la première séance, ni les jours de maladie.
+function getActiveWeeks(data, now) {
+  const today = getDayKey(now)
+  const first = data.sessions.filter(isCounted).map((s) => getDayKey(new Date(s.date))).sort()[0]
+  const start = shiftDayKey(today, 1 - PERIOD_DAYS)
+  const from = first > start ? first : start
+  const days = Math.round((dayKeyToDate(today) - dayKeyToDate(from)) / DAY_MS) + 1
+  return (days - countSickDays(data, from, today)) / 7
+}
+
 // Séries par semaine et jours par semaine pour chaque grand muscle. Un muscle
 // secondaire compte pour une demi-série (volume2025).
 export function getMuscleWeeklySets(data, now = new Date()) {
   const sessions = getRecentSessions(data, now, PERIOD_DAYS)
   if (sessions.length === 0) return []
-  // Moins de 4 semaines d'historique : diviser par le temps réellement
-  // écoulé, sinon tout paraît trop bas au début.
-  const first = Math.min(...data.sessions.filter(isCounted).map((s) => new Date(s.date).getTime()))
-  const weeks = Math.min(PERIOD_DAYS / 7, Math.max(1, (now.getTime() - first) / DAY_MS / 7))
+  const weeks = Math.max(1, getActiveWeeks(data, now))
   const sets = {}
   const days = {}
   for (const session of sessions) {
@@ -225,11 +234,26 @@ function checkSport(data, now, add) {
     })
   }
 
-  // Régularité, sur les semaines entières depuis la première séance.
+  // Malade ou en reprise : on ne juge ni la régularité ni le volume.
+  const sick = isSickNow(data, now)
+  const recovery = getRecovery(data, now)
+  if (recovery) {
+    add({
+      id: 'recovery', kind: 'fix', domain: 'form', priority: 95,
+      title: 'Tu reprends après une maladie',
+      text: `Semaine ${recovery.week} sur 2. Dosage prudent choisi par l'app, pas tiré d'une étude.`,
+      action:
+        recovery.week === 1
+          ? "2 séances cette semaine, 2 séries par exercice, 10 à 15 % sous tes charges d'avant. Essoufflement anormal, douleur dans la poitrine, palpitations ou vertiges : arrête et vois un médecin."
+          : "2 séances cette semaine, 3 séries par exercice. Remonte vers tes charges d'avant seulement si tu récupères bien.",
+      sources: [],
+    })
+  }
+
+  // Régularité : il faut au moins une semaine sans maladie pour juger.
   const { target } = getWeekStreak(data, now)
-  const first = Math.min(...data.sessions.filter(isCounted).map((s) => new Date(s.date).getTime()))
-  const weeks = Math.min(4, Math.floor((now.getTime() - first) / DAY_MS / 7))
-  const perWeek = weeks > 0 ? getRecentSessions(data, now, weeks * 7).length / weeks : null
+  const weeks = getActiveWeeks(data, now)
+  const perWeek = !sick && !recovery && weeks >= 1 ? sessions.length / weeks : null
   const regular = perWeek != null && perWeek >= target * 0.8
   if (perWeek != null && regular) {
     add({ id: 'regular', kind: 'good', domain: 'sport', title: 'Tu es régulier', text: `${decimal(perWeek)} séances par semaine pour ${target} prévue${target > 1 ? 's' : ''}. C'est ce qui compte le plus.`, sources: ['acsm2026'] })
@@ -449,6 +473,16 @@ const MAX_ACTIONS = 3
 export function getCoachReport(data, now = new Date()) {
   const findings = []
   const add = (finding) => findings.push(finding)
+  const sick = isSickNow(data, now)
+  if (sick) {
+    add({
+      id: 'sick', kind: 'fix', domain: 'form', priority: 110,
+      title: 'Tu es malade',
+      text: 'Ces jours ne comptent ni dans ton bilan ni contre ta série.',
+      action: "Repose-toi, ne t'entraîne pas. Forte fièvre, gêne pour respirer ou douleur dans la poitrine : appelle un médecin.",
+      sources: [],
+    })
+  }
   checkSport(data, now, add)
   checkSleep(data, now, add)
   checkFood(data, now, add)
@@ -456,8 +490,12 @@ export function getCoachReport(data, now = new Date()) {
 
   const fixes = findings.filter((f) => f.kind === 'fix').sort((a, b) => b.priority - a.priority)
   // Fatigué ou douloureux : on n'ajoute ni séries ni charge en même temps.
-  const slowDown = fixes.some((f) => ['tired', 'hard', 'pain'].includes(f.id))
+  const slowDown = fixes.some((f) => ['tired', 'hard', 'pain', 'recovery'].includes(f.id))
   const actions = fixes
+    // Malade : se reposer, rien d'autre à faire en salle. En reprise, la
+    // consigne de reprise remplace celle de fatigue.
+    .filter((f) => !(sick && ((f.domain === 'sport' && f.id !== 'pain') || f.id === 'tired' || f.id === 'hard')))
+    .filter((f) => !(f.id === 'tired' && fixes.some((other) => other.id === 'recovery')))
     .filter((f) => f.action && !(slowDown && ['volume-low', 'easy', 'plateau', 'frequency'].includes(f.id)))
     .slice(0, MAX_ACTIONS)
   return {

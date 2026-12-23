@@ -5,6 +5,7 @@ import { buildCoachText, describeSleepLink, getCoachReport, TARGET_SETS } from '
 import { formatSleep } from '../domain/journal.js'
 import { SOURCES } from '../domain/sources.js'
 import { formatDecimal } from '../lib/formatNumber.js'
+import { SickBreak } from '../components/SickBreak.jsx'
 import { BigButton } from '../components/BigButton.jsx'
 
 const DOMAIN_ICONS = { sport: '🏋️', sleep: '🌙', food: '🥗', form: '🔋' }
@@ -83,6 +84,8 @@ export function CoachPage() {
           <span className="session-stats__label">de sommeil en moyenne</span>
         </li>
       </ul>
+
+      <SickBreak data={data} setData={setData} />
 
       <h2>À faire cette semaine</h2>
       {report.actions.length > 0 ? (

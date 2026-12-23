@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { getChargeSuggestion } from '../../domain/chargeSuggestion.js'
+import { getRecovery, isSickNow } from '../../domain/sickBreaks.js'
+import { isFeatureOn } from '../../domain/testFeatures.js'
 import { getExercisesUsedInTemplate, getLastPerformance } from '../../domain/history.js'
 import { getExerciseUnit, isBodyweightExercise } from '../../domain/muscleGroups.js'
 import {
@@ -178,8 +180,10 @@ export function ExerciseView({ session, data, setData }) {
   // reproposer si on navigue entre exercices sans avoir répondu.
   const firstWorkSetIndex = getFirstWorkSetIndex(entry.sets)
   const isWarmup = isWarmupSet(set)
+  // Reprise après une maladie : ne pas pousser à charger plus.
+  const isRecovering = isFeatureOn(data, 'coach') && (isSickNow(data) || getRecovery(data) != null)
   const chargeSuggestion =
-    !isTimeBased && session.currentSetIndex === firstWorkSetIndex && !entry.chargeSuggestionResolved
+    !isTimeBased && session.currentSetIndex === firstWorkSetIndex && !entry.chargeSuggestionResolved && !isRecovering
       ? getChargeSuggestion(otherSessions, entry.exerciseId, exercise)
       : null
   const setPosition = getSetPosition(entry.sets, session.currentSetIndex)

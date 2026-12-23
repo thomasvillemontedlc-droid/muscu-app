@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = 13
+export const SCHEMA_VERSION = 14
 
 export function createEmptyData() {
   return {
@@ -35,6 +35,8 @@ export function createEmptyData() {
     weekTargets: {},
     // Chantiers lancés, coffres ouverts, objets trouvés (domain/camp.js).
     camp: { built: {}, opened: [], found: [] },
+    // Pauses maladie (domain/sickBreaks.js).
+    sickBreaks: [],
     settings: {},
   }
 }

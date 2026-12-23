@@ -4,6 +4,7 @@ import { getActiveProgramTemplateIds } from './program.js'
 import { getQuestPoints } from './quests.js'
 import { getSessionStatus } from './sessions.js'
 import { getWorkSets } from './setKinds.js'
+import { isSickWeek } from './sickBreaks.js'
 import { getWeekKey, isCounted } from './weeks.js'
 
 export { getWeekKey, isCounted }
@@ -34,9 +35,10 @@ export function getTotalPoints(data, now = new Date()) {
   )
   let rank = 0
   let previous = null
+  const won = new Set(getWonWeeks(data, now))
   let bonus = 0
-  for (const week of getWonWeeks(data, now)) {
-    rank = previous === getPreviousWeekKey(week) ? rank + 1 : 1
+  for (const week of won) {
+    rank = previous === getPreviousActiveWeek(data, week, won, now) ? rank + 1 : 1
     bonus += getWeekBonus(rank)
     previous = week
   }
@@ -73,8 +75,9 @@ export function getBestStreak(data, now = new Date()) {
   let best = 0
   let rank = 0
   let previous = null
-  for (const week of getWonWeeks(data, now)) {
-    rank = previous === getPreviousWeekKey(week) ? rank + 1 : 1
+  const won = new Set(getWonWeeks(data, now))
+  for (const week of won) {
+    rank = previous === getPreviousActiveWeek(data, week, won, now) ? rank + 1 : 1
     best = Math.max(best, rank)
     previous = week
   }
@@ -84,6 +87,14 @@ export function getBestStreak(data, now = new Date()) {
 function getPreviousWeekKey(weekKey) {
   const [year, month, day] = weekKey.split('-').map(Number)
   return getDayKey(new Date(year, month - 1, day - 7, 12))
+}
+
+// Semaine d'avant, en sautant celles où l'on était malade : elles n'allongent
+// pas la série, mais ne la cassent pas.
+function getPreviousActiveWeek(data, weekKey, won, now) {
+  let key = getPreviousWeekKey(weekKey)
+  while (!won.has(key) && isSickWeek(data, key, now)) key = getPreviousWeekKey(key)
+  return key
 }
 
 // Séances prévues cette semaine par le programme actif (1 sans programme).
@@ -131,7 +142,8 @@ export function getWeekStreak(data, now = new Date()) {
   const thisWeek = getWeekKey(now)
   const won = wonWeeks.has(thisWeek)
   let streak = won ? 1 : 0
-  for (let key = getPreviousWeekKey(thisWeek); wonWeeks.has(key); key = getPreviousWeekKey(key)) streak += 1
+  const previous = (key) => getPreviousActiveWeek(data, key, wonWeeks, now)
+  for (let key = previous(thisWeek); wonWeeks.has(key); key = previous(key)) streak += 1
   return { streak, done: getWeekCounts(data)[thisWeek] ?? 0, target: getCurrentTarget(data, now), won }
 }
 

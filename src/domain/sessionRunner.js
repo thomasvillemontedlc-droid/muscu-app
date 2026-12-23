@@ -25,10 +25,12 @@ export function reorderSessionEntries(sessions, sessionId, fromIndex, toIndex) {
 // pas modifié). Préremplit avec la dernière performance connue, comme à la
 // création de la séance ; à défaut (jamais fait), les reps par défaut
 // suivent l'objectif Force/Endurance de la séance s'il est réglé (voir
-// setSessionGoal), sinon 0 comme avant.
+// setSessionGoal), sinon 0 comme avant. Sans effet si l'exercice est déjà dans
+// la séance : tout y est repéré par exerciseId, une copie serait comptée
+// comme faite en même temps que l'original.
 export function addExerciseEntryToSession(sessions, sessionId, exercise) {
   const session = getSessionById(sessions, sessionId)
-  if (!session) return sessions
+  if (!session || session.entries.some((e) => e.exerciseId === exercise.id)) return sessions
 
   const otherSessions = sessions.filter((s) => s.id !== sessionId)
   const last = getLastPerformance(otherSessions, exercise.id)

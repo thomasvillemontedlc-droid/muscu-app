@@ -5254,3 +5254,33 @@ body {
   color: var(--color-secondary);
   line-height: 44px;
 }
+
+/* Pauses maladie (SickBreak.jsx). */
+.sick-break__choices {
+  grid-template-columns: 2fr 1fr;
+}
+
+.sick-break {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.sick-break input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding-inline: 8px;
+  font-size: 1rem;
+}
+
+.sick-break__remove {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  text-decoration: underline;
+}

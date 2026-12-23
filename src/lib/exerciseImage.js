@@ -1,4 +1,5 @@
 import { slugify } from './slugify.js'
+import { EXERCISE_MUSCLES, resolveExerciseCanonicalKey } from '../domain/muscleGroups.js'
 
 // WebP en priorité (format final après compression automatique, voir
 // scripts/compress-exercise-images.mjs) ; .png en repli pour une image tout
@@ -18,9 +19,28 @@ const EXTENSIONS = ['webp', 'png', 'svg']
 // l'image de l'exercice de base si elle n'a pas la sienne.
 const HEIGHT_SUFFIX = /-vis-a-vis-(haute|moyenne|basse)$/
 
+// Exercices génériques du catalogue illustrés par leur variante la plus
+// courante.
+const GENERIC_IMAGES = {
+  tractions: 'tractions-pronation',
+  'developpe-couche': 'developpe-couche-barre',
+  'developpe-militaire': 'developpe-militaire-barre-debout',
+  dips: 'dips-sur-barres-paralleles-buste-penche',
+}
+
+// Nom saisi autrement que dans le catalogue ("Tirage vertical poulie haute",
+// "Curl marteau (haltère ou machine)") : on essaie aussi l'image de
+// l'exercice du catalogue auquel il correspond (même résolution que pour
+// les muscles, voir domain/muscleGroups.js).
 export function getExerciseImageCandidates(exerciseName) {
   const slug = slugify(exerciseName)
-  const slugs = HEIGHT_SUFFIX.test(slug) ? [slug, slug.replace(HEIGHT_SUFFIX, '-vis-a-vis')] : [slug]
+  const key = resolveExerciseCanonicalKey(exerciseName)
+  const canonical = key ? slugify(EXERCISE_MUSCLES[key].name) : null
+  const slugs = [slug]
+  if (HEIGHT_SUFFIX.test(slug)) slugs.push(slug.replace(HEIGHT_SUFFIX, '-vis-a-vis'))
+  for (const candidate of [canonical, key, GENERIC_IMAGES[key]]) {
+    if (candidate && !slugs.includes(candidate)) slugs.push(candidate)
+  }
   return slugs.flatMap((s) => EXTENSIONS.map((ext) => `${import.meta.env.BASE_URL}exercices/${s}.${ext}`))
 }
 

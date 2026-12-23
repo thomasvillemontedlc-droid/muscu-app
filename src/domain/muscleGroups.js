@@ -341,6 +341,7 @@ const EXERCISE_ALIASES = {
   'oiseau-halteres': 'oiseau-halteres-buste-penche',
   'curl-marteau-haltere-ou-machine': 'curl-marteau',
   'curl-biceps-a-la-poulie-basse': 'curl-a-la-poulie-basse',
+  'tirage-horizontal-serre': 'tirage-horizontal-poulie-basse',
   'curl-biceps-poulie-basse': 'curl-a-la-poulie-basse',
   'extension-triceps-a-la-poulie-haute': 'extension-triceps-a-la-poulie-haute-barre',
   // Barre guidée (Smith machine) : noms courts courants.

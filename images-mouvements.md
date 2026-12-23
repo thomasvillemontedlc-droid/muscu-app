@@ -1,16 +1,160 @@
-# Images des échauffements et étirements
+# Images à générer : exercices, échauffements, étirements
 
-L'app affiche une illustration pour chaque mouvement d'échauffement et d'étirement, si le fichier existe. Sans fichier, rien ne s'affiche.
+L'app affiche une illustration pour chaque exercice, échauffement et étirement, si le fichier existe. Sans fichier, rien ne s'affiche.
 
 ## Comment faire
 
 1. Copie le prompt d'un mouvement dans ton outil d'image (celui qui a fait tes illustrations d'exercices).
 2. Vérifie l'image : bonne posture, textes sans faute. Régénère si besoin.
 3. Nomme le fichier **exactement** comme indiqué (PNG ou JPG).
-4. Dépose-le dans `public/mouvements/`. Il est converti en WebP automatiquement au build.
+4. Dépose-le dans `public/exercices/` (exercices) ou `public/mouvements/` (échauffements et étirements). Il est converti en WebP automatiquement au build.
 
 Les prompts reprennent le style de tes images d'exercices : bandeau titre bleu marine, personnage en débardeur marine, deux positions avec une flèche, 4 conseils numérotés.
 Pour les étirements d'un seul côté, l'image montre le côté droit ; le dernier conseil rappelle de changer de côté.
+
+## Tes exercices sans image (20 images, à faire en premier)
+
+Les 7 exercices de tes séances réelles qui n'ont pas encore d'image, puis les 13 machines de ta salle. Dossier : `public/exercices/`.
+
+### Presse à cuisses
+Fichier : `presse-a-cuisses.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Presse à cuisses ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la presse inclinée, dos collé au dossier, pieds largeur d'épaules sur la plateforme, jambes presque tendues. À droite, genoux fléchis à 90°, la plateforme descendue vers la poitrine, bas du dos toujours collé au dossier. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Pieds à plat » : « Largeur d'épaules, au milieu de la plateforme. » ; 2. « Dos collé » : « Le bas du dos ne décolle pas. » ; 3. « Genoux alignés » : « Dans l'axe des pieds, sans rentrer. » ; 4. « Sans verrouiller » : « Ne tends pas les genoux à fond. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Fentes marchées
+Fichier : `fentes-marchees.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Fentes marchées ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, debout, un haltère dans chaque main, bras le long du corps. À droite, un grand pas en avant, les deux genoux fléchis à 90°, genou arrière près du sol, buste droit, haltères le long du corps. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Grand pas » : « Assez long pour fléchir à 90°. » ; 2. « Buste droit » : « Ne te penche pas en avant. » ; 3. « Genou avant » : « Il reste au-dessus de la cheville. » ; 4. « Enchaîne » : « Avance en alternant les jambes. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Leg curl assis
+Fichier : `leg-curl-assis.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Leg curl assis ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine leg curl, dos contre le dossier, jambes tendues devant, chevilles posées sur le boudin, cuisses bloquées par le coussin. À droite, les jambes fléchies, talons ramenés sous le siège, cuisses toujours bloquées. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Genoux alignés » : « Axe de la machine au niveau des genoux. » ; 2. « Cuisses bloquées » : « Le coussin les maintient. » ; 3. « Talons sous le siège » : « Fléchis complètement. » ; 4. « Retour lent » : « Remonte sans laisser tomber. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Extension des mollets assis
+Fichier : `extension-mollets-assis.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Extension des mollets assis ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine à mollets, genoux sous le coussin, avant des pieds sur la plateforme, talons descendus. À droite, les talons montés au maximum, sur la pointe des pieds, genoux toujours sous le coussin. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Avant du pied » : « Sur le bord de la plateforme. » ; 2. « Descends bas » : « Étire bien le mollet. » ; 3. « Monte haut » : « Pause d'1 seconde en haut. » ; 4. « Sans rebond » : « Mouvement lent et contrôlé. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Machine adducteurs
+Fichier : `machine-adducteurs-serrer.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Machine adducteurs ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine adducteurs, dos contre le dossier, jambes écartées, l'intérieur des genoux contre les coussins. À droite, les jambes serrées l'une contre l'autre, coussins rapprochés, dos toujours contre le dossier. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Dos calé » : « Contre le dossier, sans bouger. » ; 2. « Serre fort » : « Rapproche complètement les jambes. » ; 3. « Pause » : « Tiens 1 seconde jambes serrées. » ; 4. « Ouverture lente » : « Retiens le poids au retour. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Machine abducteurs
+Fichier : `machine-abducteurs-ecarter.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Machine abducteurs ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine abducteurs, dos contre le dossier, jambes serrées, l'extérieur des genoux contre les coussins. À droite, les jambes écartées au maximum, coussins poussés vers l'extérieur, dos toujours contre le dossier. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Dos calé » : « Contre le dossier. » ; 2. « Écarte loin » : « Pousse avec l'extérieur des cuisses. » ; 3. « Pause » : « Tiens 1 seconde jambes écartées. » ; 4. « Retour lent » : « Ne laisse pas claquer les charges. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Gainage planche
+Fichier : `gainage-planche.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Gainage planche ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, à genoux, avant-bras au sol, coudes sous les épaules. À droite, en appui sur les avant-bras et la pointe des pieds, corps aligné de la tête aux talons. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Mise en place » ; sous celui de droite, « Position tenue ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Coudes sous les épaules » : « Avant-bras parallèles. » ; 2. « Corps aligné » : « Ni fesses hautes ni dos creux. » ; 3. « Ventre serré » : « Contracte abdos et fessiers. » ; 4. « Respire » : « Souffle lentement, tiens la durée. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Leg curl allongé
+Fichier : `leg-curl-allonge.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Leg curl allongé ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, allongé sur le ventre sur la machine leg curl, jambes tendues, chevilles sous le boudin, mains sur les poignées. À droite, les jambes fléchies, talons ramenés vers les fesses, bassin collé au banc. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Bassin collé » : « Il ne se soulève pas. » ; 2. « Genoux au bord » : « Juste après le banc. » ; 3. « Talons aux fesses » : « Fléchis au maximum. » ; 4. « Retour lent » : « Redescends en contrôlant. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Leg extension
+Fichier : `leg-extension.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Leg extension ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine leg extension, dos contre le dossier, genoux fléchis, chevilles derrière le boudin. À droite, les jambes tendues à l'horizontale, boudin levé, mains sur les poignées. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Genoux alignés » : « Axe de la machine au niveau des genoux. » ; 2. « Tends complètement » : « Contracte les quadriceps en haut. » ; 3. « Pause d'1 s » : « Jambes tendues. » ; 4. « Descente lente » : « Sans laisser tomber la charge. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Abdominal crunch à la machine
+Fichier : `crunch-a-la-machine.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Abdominal crunch à la machine ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine abdominal crunch, dos contre le dossier, mains sur les poignées au-dessus des épaules. À droite, le buste enroulé vers l'avant, poitrine vers les genoux, poignées tirées vers le bas. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Enroule le buste » : « Rapproche la poitrine du bassin. » ; 2. « Abdos d'abord » : « Ne tire pas avec les bras. » ; 3. « Expire » : « En descendant. » ; 4. « Retour lent » : « Déroule sans à-coups. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Lower back (lombaires machine)
+Fichier : `extension-lombaire-a-la-machine.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Lower back (lombaires machine) ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine lower back, buste penché en avant, haut du dos contre le coussin, pieds calés. À droite, le buste redressé en arrière contre le coussin, dos droit. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Pieds calés » : « Sur les repose-pieds. » ; 2. « Redresse-toi » : « Pousse avec le bas du dos. » ; 3. « Sans cambrer » : « Arrête-toi buste droit. » ; 4. « Mouvement lent » : « Contrôle la descente. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Total abdominal
+Fichier : `total-abdominal-a-la-machine.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Total abdominal ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine total abdominal, dos droit, mains sur les poignées, pieds calés. À droite, le buste enroulé vers l'avant et les genoux remontés vers la poitrine. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Enroule » : « Rapproche buste et genoux. » ; 2. « Abdos serrés » : « Pendant tout le mouvement. » ; 3. « Expire » : « En fermant le corps. » ; 4. « Retour lent » : « Sans laisser retomber. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Rotary torso
+Fichier : `rotation-du-buste-a-la-machine.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Rotary torso ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine rotary torso, buste face à l'avant, bras appuyés sur les coussins de poitrine. À droite, le buste tourné sur le côté, bassin et jambes immobiles face à l'avant. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Bassin fixe » : « Les jambes restent bloquées. » ; 2. « Tourne le buste » : « Avec les obliques. » ; 3. « Amplitude moyenne » : « Sans forcer en fin de rotation. » ; 4. « Les deux côtés » : « Fais autant de répétitions. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Reverse fly à la machine
+Fichier : `reverse-pec-deck.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Reverse fly à la machine ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis face au dossier de la machine, poitrine contre le coussin, bras tendus devant tenant les poignées. À droite, les bras écartés sur les côtés à hauteur d'épaules, omoplates serrées. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Poitrine collée » : « Contre le coussin. » ; 2. « Bras presque tendus » : « Coudes légèrement fléchis. » ; 3. « Ouvre large » : « Jusqu'à l'alignement des épaules. » ; 4. « Retour lent » : « Ne laisse pas claquer. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Chest press
+Fichier : `developpe-couche-a-la-machine-chest-press.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Chest press ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine chest press, dos contre le dossier, poignées à hauteur de poitrine, coudes fléchis. À droite, les bras tendus devant, poignées poussées vers l'avant, dos toujours contre le dossier. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Poignées à la poitrine » : « Règle le siège en conséquence. » ; 2. « Dos collé » : « Omoplates serrées. » ; 3. « Pousse droit » : « Sans verrouiller les coudes. » ; 4. « Retour lent » : « Garde la tension. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Vertical traction
+Fichier : `tirage-vertical-a-la-machine.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Vertical traction ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine, cuisses calées, bras tendus vers le haut tenant les poignées. À droite, les poignées tirées vers le bas jusqu'aux épaules, coudes le long du corps, poitrine sortie. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Cuisses calées » : « Sous les coussins. » ; 2. « Tire avec le dos » : « Coudes vers les hanches. » ; 3. « Poitrine sortie » : « Ne t'arrondis pas. » ; 4. « Remontée lente » : « Bras tendus en haut. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Pulldown
+Fichier : `pulldown-a-la-machine.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Pulldown ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis sur la machine pulldown, cuisses calées, bras tendus vers le haut tenant les poignées. À droite, les poignées tirées jusqu'au haut de la poitrine, coudes vers le bas, omoplates serrées. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Bien calé » : « Cuisses sous les coussins. » ; 2. « Coudes vers le bas » : « Tire avec les dorsaux. » ; 3. « Omoplates serrées » : « En bas du mouvement. » ; 4. « Contrôle » : « Remonte lentement. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Upper back
+Fichier : `upper-back-a-la-machine-haut-du-dos.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Upper back ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, assis face à la machine upper back, poitrine contre le coussin, bras tendus devant, coudes à hauteur d'épaules sur les appuis. À droite, les coudes tirés vers l'arrière à hauteur d'épaules, omoplates serrées. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Poitrine collée » : « Contre le coussin. » ; 2. « Coudes hauts » : « À hauteur d'épaules. » ; 3. « Serre les omoplates » : « En fin de mouvement. » ; 4. « Retour lent » : « Bras de nouveau tendus. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Tractions assistées
+Fichier : `tractions-assistees-a-la-machine.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Tractions assistées ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, à genoux sur le coussin de la machine d'assistance, bras tendus tenant les poignées hautes. À droite, le corps monté, menton au-dessus des poignées, genoux toujours sur le coussin. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Genoux sur le coussin » : « Il pousse pour t'aider. » ; 2. « Plus de poids = plus facile » : « Réduis l'aide avec le temps. » ; 3. « Menton au-dessus » : « Monte complètement. » ; 4. « Descente lente » : « Bras tendus en bas. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
+
+### Dips assistés
+Fichier : `dips-assistes-a-la-machine.png`
+
+```
+Crée une illustration pédagogique au format paysage 3:2, sur fond blanc, dans un style d'infographie vectorielle propre, identique à une fiche d'exercice de musculation. En haut au centre, un bandeau bleu marine aux coins arrondis avec le titre en blanc : « Dips assistés ». Un homme brun en débardeur bleu marine, short noir et baskets bleu marine montre le mouvement. À gauche, à genoux sur le coussin de la machine d'assistance, bras tendus en appui sur les poignées parallèles. À droite, les coudes fléchis à 90°, le corps descendu entre les poignées, buste légèrement penché. Une flèche bleue entre les deux. Sous le personnage de gauche, une étiquette bleu marine « Position de départ » ; sous celui de droite, « Position finale ». En bas, 4 cercles de zoom avec un fin contour bleu, numérotés 1 à 4 dans des pastilles bleu marine. Sous chaque cercle, un titre court en gras bleu marine et une phrase en gris foncé : 1. « Genoux sur le coussin » : « Il soulage ton poids. » ; 2. « Plus de poids = plus facile » : « Réduis l'aide avec le temps. » ; 3. « Coudes à 90° » : « Pas plus bas. » ; 4. « Pousse fort » : « Remonte bras tendus. ». Écris tous les textes exactement comme indiqué, en français, sans faute et sans aucun autre texte.
+```
 
 ## Échauffement proposé par défaut (17 images)
 

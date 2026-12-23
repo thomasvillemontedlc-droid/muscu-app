@@ -13,6 +13,7 @@ import { BodyHeatmap, BodyHeatmapLegend } from '../../components/BodyHeatmap.jsx
 import { BigButton } from '../../components/BigButton.jsx'
 import { RoutineRunner } from '../../components/RoutineRunner.jsx'
 import { SessionReward } from '../../components/SessionReward.jsx'
+import { TestFeature } from '../../components/TestFeature.jsx'
 import { TourStep } from '../../components/TourStep.jsx'
 
 function formatRest(totalSeconds) {
@@ -80,7 +81,9 @@ export function FinishedView({ session, data, setData }) {
       <h1>Séance terminée 🎉</h1>
       <p className="last-performance">{session.templateName}</p>
 
-      <SessionReward data={data} session={session} />
+      <TestFeature id="game">
+        <SessionReward data={data} session={session} />
+      </TestFeature>
 
       {feelingOpen && lastEntry && (
         <section className="last-feeling">

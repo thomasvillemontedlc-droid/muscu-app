@@ -48,8 +48,23 @@ export function getExerciseImageCandidates(exerciseName) {
 // (components/RoutineRunner.jsx) : public/mouvements/<nom-slugifié>.<ext>,
 // même principe que les exercices. Retombe sur public/exercices/ pour un
 // mouvement qui est aussi un exercice (ex. Rameur).
+// Alternatives d'échauffement qui sont le même geste qu'un mouvement déjà
+// illustré : même image.
+const SAME_MOVE = {
+  'etirement-actif-chat-vache': 'chat-vache-mobilite-du-dos',
+  'cercles-des-epaules': 'rotations-des-epaules',
+  'cercles-de-bras': 'rotations-des-bras-grands-cercles',
+  'rotations-des-bras': 'rotations-des-bras-grands-cercles',
+  'flexions-legeres-des-coudes-a-vide': 'flexions-legeres-des-coudes',
+  'montees-de-genoux-lentes': 'montees-de-genoux',
+  'etirements-des-poignets': 'bras-tendu-paume-vers-le-bas-doigts-tires-vers-soi',
+  'rotations-du-bassin': 'cercles-de-hanches',
+  'gainage-leger-15s': 'gainage-planche',
+}
+
 export function getMoveImageCandidates(moveName) {
-  const slug = slugify(moveName)
+  const name = slugify(moveName)
+  const slug = SAME_MOVE[name] ?? name
   return [
     ...EXTENSIONS.map((ext) => `${import.meta.env.BASE_URL}mouvements/${slug}.${ext}`),
     ...EXTENSIONS.map((ext) => `${import.meta.env.BASE_URL}exercices/${slug}.${ext}`),

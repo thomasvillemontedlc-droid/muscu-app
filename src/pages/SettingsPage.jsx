@@ -6,6 +6,7 @@ import { filterSessionsByScope } from '../domain/sessions.js'
 import { seedDefaultExercises } from '../domain/exercises.js'
 import { parseImportedData } from '../storage/storage.js'
 import { recordBackup } from '../domain/backup.js'
+import { isFeatureOn, setFeature, TEST_FEATURES } from '../domain/testFeatures.js'
 import { getActiveGym } from '../domain/gym.js'
 import { downloadJson, getExportFilename } from '../lib/downloadJson.js'
 import { resetTour } from '../storage/tour.js'
@@ -151,6 +152,25 @@ export function SettingsPage() {
         <BigButton variant="secondary" onClick={() => navigate('/gym')}>
           Configurer ma salle
         </BigButton>
+      </section>
+
+      <section className="settings-section">
+        <h2>En test</h2>
+        <p>Éteint, l'app reste centrée sur tes séances. Tu peux allumer et éteindre sans rien perdre.</p>
+        {TEST_FEATURES.map((feature) => (
+          <label key={feature.id} className="test-feature">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={isFeatureOn(data, feature.id)}
+              onChange={(e) => setData(setFeature(data, feature.id, e.target.checked))}
+            />
+            <span>
+              <strong>{feature.name}</strong>
+              <span>{feature.text}</span>
+            </span>
+          </label>
+        ))}
       </section>
 
       <section className="settings-section">

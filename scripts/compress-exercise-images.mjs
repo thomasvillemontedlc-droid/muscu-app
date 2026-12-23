@@ -1,7 +1,9 @@
 // Compresse automatiquement les illustrations d'exercice : toute image
 // raster (.png/.jpg/.jpeg) déposée dans public/exercices/ ou
 // public/mouvements/ (échauffements et étirements) est convertie en
-// .webp puis supprimée, sauf si un .webp du même nom existe déjà. Lancé
+// .webp puis supprimée. Un .webp du même nom est remplacé : un fichier
+// déposé est toujours la version la plus récente (c'est ainsi qu'on remplace
+// un dessin provisoire). Lancé
 // automatiquement avant `npm run dev` et `npm run build` (voir les scripts
 // "predev"/"prebuild" dans package.json) : rien à faire manuellement en
 // déposant de nouveaux fichiers. Les .svg ne sont pas concernés (déjà
@@ -24,7 +26,6 @@ async function compressDir(name) {
     return // dossier absent (pas encore d'illustrations) : rien à faire
   }
 
-  const existingWebp = new Set(entries.filter((e) => extname(e).toLowerCase() === '.webp'))
   let converted = 0
 
   for (const entry of entries) {
@@ -32,7 +33,6 @@ async function compressDir(name) {
     if (!RASTER_EXTENSIONS.has(ext)) continue
 
     const webpName = `${basename(entry, ext)}.webp`
-    if (existingWebp.has(webpName)) continue // déjà compressé lors d'un passage précédent
 
     const sourcePath = join(DIR, entry)
     const destPath = join(DIR, webpName)

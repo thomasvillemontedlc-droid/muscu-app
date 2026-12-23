@@ -1,5 +1,10 @@
 # Images à générer : exercices, échauffements, étirements
 
+> **État au 23 décembre 2026 :** chaque exercice du catalogue et chaque mouvement a une image. La plupart
+> sont des dessins provisoires faits par `scripts/illustrations/`. Pour en remplacer un, dépose
+> une meilleure image avec le même nom de fichier (`.png` ou `.webp`) : elle passe devant au prochain build.
+> Relancer le script n'écrase jamais une image existante, sauf avec `--force`.
+
 L'app affiche une illustration pour chaque exercice, échauffement et étirement, si le fichier existe. Sans fichier, rien ne s'affiche.
 
 ## Comment faire

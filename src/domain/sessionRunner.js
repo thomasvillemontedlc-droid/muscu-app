@@ -1,7 +1,7 @@
 import { getLastPerformance } from './history.js'
 import { getEffectiveWeightStep } from './exercises.js'
 import { getExerciseMuscles, getExerciseUnit } from './muscleGroups.js'
-import { alignRemainingSets, expandForSides, getSessionById, updateSession, withTarget } from './sessions.js'
+import { alignRemainingSets, applyHoldTarget, expandForSides, fitSides, getSessionById, updateSession, withTarget } from './sessions.js'
 import { getWorkSets, isWarmupSet } from './setKinds.js'
 import { getGoalDefaultReps } from './trainingGoal.js'
 
@@ -41,7 +41,7 @@ export function addExerciseEntryToSession(sessions, sessionId, exercise) {
   const entry = {
     exerciseId: exercise.id,
     exerciseName: exercise.name,
-    sets: last ? last.sets.map(withTarget) : fallbackSets.map(withTarget),
+    sets: fitSides(applyHoldTarget(last ? last.sets : fallbackSets, exercise), 0, exercise.unilateral).map(withTarget),
   }
 
   return updateSession(sessions, sessionId, { entries: [...session.entries, entry] })
@@ -104,9 +104,10 @@ export function replaceExerciseInSession(sessions, sessionId, oldExerciseId, new
   const sameUnit = getExerciseUnit(oldEntry.exerciseName) === getExerciseUnit(newExercise.name)
   const step = getEffectiveWeightStep(newExercise)
 
-  const sets = oldEntry.sets.map((set, i) => {
+  const oldSets = fitSides(oldEntry.sets, doneCount, newExercise.unilateral)
+  const replaced = oldSets.map((set, i) => {
     if (i < doneCount) return set
-    const workIndex = getWorkSets(oldEntry.sets.slice(0, i)).length
+    const workIndex = getWorkSets(oldSets.slice(0, i)).length
     const source = last ? (last.sets[workIndex] ?? last.sets[last.sets.length - 1]) : null
     const reps = source ? source.reps : sameUnit ? set.reps : 0
     // Nouvel exercice jamais fait : on garde le poids prévu pour l'ancien
@@ -125,12 +126,18 @@ export function replaceExerciseInSession(sessions, sessionId, oldExerciseId, new
     return withTarget(next)
   })
 
+  const sets = applyHoldTarget(replaced, newExercise, doneCount).map((set, i) => (i < doneCount ? set : withTarget(set)))
+
   const { chargeSuggestionResolved: _resolved, feeling: _feeling, ...rest } = oldEntry
   const entry = { ...rest, exerciseId: newExercise.id, exerciseName: newExercise.name, sets }
   const swap = (id) => (id === oldExerciseId ? newExercise.id : id)
 
   return updateSession(sessions, sessionId, {
     entries: session.entries.map((e) => (e.exerciseId === oldExerciseId ? entry : e)),
+    currentSetIndex:
+      session.currentExerciseId === oldExerciseId
+        ? Math.min(session.currentSetIndex, Math.max(0, sets.length - 1))
+        : session.currentSetIndex,
     currentExerciseId: swap(session.currentExerciseId),
     completedExerciseIds: session.completedExerciseIds.map(swap),
     pendingRestExerciseId: swap(session.pendingRestExerciseId),

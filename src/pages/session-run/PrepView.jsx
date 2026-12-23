@@ -20,6 +20,7 @@ import {
   updateSet,
 } from '../../domain/sessions.js'
 import { isWarmupSet } from '../../domain/setKinds.js'
+import { getExerciseUnit } from '../../domain/muscleGroups.js'
 import { formatPlannedSetsSummary, getSetLabel } from '../../lib/formatSet.js'
 import { formatDecimal } from '../../lib/formatNumber.js'
 import { getEstimatedSessionStats, getSessionDurationEstimates } from '../../domain/sessionSummary.js'
@@ -40,6 +41,7 @@ import { NumberField } from '../../components/NumberField.jsx'
 import { RoutineRunner } from '../../components/RoutineRunner.jsx'
 import { SetRow, SetRowHeader } from '../../components/SetRow.jsx'
 import { ExerciseSettings } from '../../components/WeightField.jsx'
+import { HoldTargetPicker } from '../../components/HoldTargetPicker.jsx'
 import { StepperField } from '../../components/StepperField.jsx'
 import { BigButton } from '../../components/BigButton.jsx'
 import { WarmupAdder } from '../../components/WarmupAdder.jsx'
@@ -400,6 +402,14 @@ export function PrepView({ session, data, setData }) {
               onPulleyNotchChange={(notch) => handlePulleyNotchChange(entry.exerciseId, notch)}
               onGripWidthChange={(width) => handleGripWidthChange(entry.exerciseId, width)}
             />
+            {getExerciseUnit(entry.exerciseName) === 'time' && (
+              <HoldTargetPicker
+                session={session}
+                entry={entry}
+                setData={setData}
+                seconds={entry.sets.find((set) => !isWarmupSet(set))?.reps ?? 0}
+              />
+            )}
             <SetRowHeader exercise={entryExercise} />
             {entry.sets.map((set, setIndex) => (
               <SetRow

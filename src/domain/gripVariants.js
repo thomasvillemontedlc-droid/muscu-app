@@ -2,7 +2,7 @@ import { getOrCreateExercise } from './exercises.js'
 import { EXERCISE_MUSCLES, resolveExerciseCanonicalKey } from './muscleGroups.js'
 import { replaceExerciseInSession } from './sessionRunner.js'
 
-// Même mouvement, poignée différente. Ce sont des exercices séparés : on ne
+// Même mouvement, poignée ou position différente. Ce sont des exercices séparés : on ne
 // tire pas la même charge à la corde et à la barre, l'historique reste propre
 // à chacun.
 const GROUPS = [
@@ -16,7 +16,16 @@ const GROUPS = [
     ['tirage-vertical-poulie-haute-supination', 'Supination'],
     ['tirage-vertical-prise-neutre', 'Prise neutre'],
   ],
+  [
+    ['gainage-planche', 'Face'],
+    ['gainage-lateral', 'Côté'],
+    ['gainage-dorsal-planche-inversee', 'Dos'],
+  ],
 ]
+
+export function isSideHold(exerciseName) {
+  return resolveExerciseCanonicalKey(exerciseName) === 'gainage-lateral'
+}
 
 // `taken` : version déjà présente ailleurs dans la séance, non proposable.
 export function getGripVariants(session, exerciseName) {
@@ -38,8 +47,11 @@ export function swapGripVariant(data, sessionId, exerciseId, variant) {
   const lastDone = (e) =>
     data.sessions.reduce((max, s) => (s.date > max && s.entries.some((x) => x.exerciseId === e.id) ? s.date : max), '')
   const best = known.sort((a, b) => lastDone(b).localeCompare(lastDone(a)))[0]
-  const { exercise, exercises } = best
+  const found = best
     ? { exercise: best, exercises: data.exercises }
     : getOrCreateExercise(data.exercises, EXERCISE_MUSCLES[variant.key].name)
+  // Le gainage de côté se fait à droite puis à gauche, sauf choix contraire.
+  const exercise = isSideHold(found.exercise.name) ? { unilateral: true, ...found.exercise } : found.exercise
+  const exercises = found.exercises.map((e) => (e.id === exercise.id ? exercise : e))
   return { ...data, exercises, sessions: replaceExerciseInSession(data.sessions, sessionId, exerciseId, exercise) }
 }

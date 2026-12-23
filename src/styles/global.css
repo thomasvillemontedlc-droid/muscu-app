@@ -5726,3 +5726,38 @@ circle.pulley-guide__body {
 .grip-picker button:disabled {
   opacity: 0.4;
 }
+
+/* Objectif de durée du gainage (HoldTargetPicker.jsx). */
+.hold-target {
+  width: 100%;
+  margin: 8px 0 14px;
+}
+
+.hold-target__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.hold-target__row button {
+  width: 48px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1.2rem;
+}
+
+.hold-target__choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.hold-target button:disabled {
+  opacity: 0.4;
+}

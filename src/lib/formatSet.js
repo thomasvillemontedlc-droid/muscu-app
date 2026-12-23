@@ -40,13 +40,17 @@ export function getSetPosition(sets, index) {
   const set = sets[index]
   const workSets = getWorkSets(sets)
   const paired = set?.side != null
-  const total = paired ? Math.ceil(workSets.length / 2) : workSets.length
+  // Séries sans côté, faites avant de passer en droite/gauche.
+  const single = workSets.filter((s) => !s.side).length
+  const total = paired ? single + Math.ceil((workSets.length - single) / 2) : workSets.length
   const sideLabel = paired ? (set.side === 'droit' ? 'Côté droit' : 'Côté gauche') : null
 
   if (isWarmupSet(set)) return { warmup: true, position: null, total, sideLabel }
 
-  const workIndex = getWorkSets(sets.slice(0, index)).length
-  return { warmup: false, position: paired ? Math.floor(workIndex / 2) + 1 : workIndex + 1, total, sideLabel }
+  const before = getWorkSets(sets.slice(0, index))
+  const workIndex = before.length
+  const singleBefore = before.filter((s) => !s.side).length
+  return { warmup: false, position: paired ? singleBefore + Math.floor((workIndex - singleBefore) / 2) + 1 : workIndex + 1, total, sideLabel }
 }
 
 // Résumé d'une performance pour le bandeau de repos : "4 × 10 à 40 kg" si

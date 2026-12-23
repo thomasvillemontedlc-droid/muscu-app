@@ -29,6 +29,75 @@ export function expandForSides(sets, unilateral) {
   ])
 }
 
+// Met les séries encore à faire au format de l'exercice : par paires
+// droit/gauche s'il se fait un côté après l'autre, sans côté sinon. Les
+// `doneCount` premières, déjà faites, ne bougent pas.
+export function fitSides(sets, doneCount, unilateral) {
+  const done = sets.slice(0, doneCount)
+  const rest = sets.slice(doneCount)
+  if (unilateral) return [...done, ...rest.flatMap((set) => (set.side || isWarmupSet(set) ? set : expandForSides([set], true)))]
+  // Une paire = une série. Paire entamée (un seul côté restant) : elle compte
+  // déjà dans les séries faites.
+  const sided = rest.filter((set) => set.side)
+  const skipped = sided.length % 2
+  const merged = sided.filter((_, i) => (i - skipped) % 2 === 0).map(({ side: _side, ...set }) => set)
+  return [...done, ...rest.filter((set) => !set.side), ...merged]
+}
+
+// Objectif de durée choisi pour un exercice au temps (exercise.holdTarget) :
+// il remplace la durée tenue la dernière fois.
+export function applyHoldTarget(sets, exercise, doneCount = 0) {
+  if (!exercise?.holdTarget || getExerciseUnit(exercise.name) !== 'time') return sets
+  return sets.map((set, i) => (i < doneCount || isWarmupSet(set) ? set : { ...set, reps: exercise.holdTarget }))
+}
+
+// Choisit cet objectif : retenu pour les prochaines séances, appliqué tout de
+// suite aux séries encore à faire.
+export function setHoldTarget(data, sessionId, exerciseId, seconds) {
+  const exercises = data.exercises.map((e) => (e.id === exerciseId ? { ...e, holdTarget: seconds } : e))
+  const exercise = exercises.find((e) => e.id === exerciseId)
+  const sessions = mapEntry(data.sessions, sessionId, exerciseId, (entry) => {
+    const doneCount = entry.doneSetCount ?? 0
+    const sets = applyHoldTarget(entry.sets, exercise, doneCount)
+    return { ...entry, sets: sets.map((set, i) => (i < doneCount ? set : withTarget(set))) }
+  })
+  return { ...data, exercises, sessions }
+}
+
+// Côté de la série en cours. Première fois : l'exercice passe en
+// droite/gauche, et une série déjà faite est comptée pour l'autre côté.
+// Ensuite : inverse l'ordre de cette paire et des suivantes ; sans effet au
+// milieu d'une paire (il ne reste que l'autre côté).
+export function setCurrentSide(data, sessionId, exerciseId, side) {
+  const other = side === 'droit' ? 'gauche' : 'droit'
+  const session = data.sessions.find((s) => s.id === sessionId)
+  const exercises = data.exercises.map((e) => (e.id === exerciseId ? { ...e, unilateral: true } : e))
+  const sessions = mapEntry(data.sessions, sessionId, exerciseId, (entry) => {
+    const { sets } = entry
+    const index = session.currentSetIndex
+    if (sets[index].side) {
+      if (sets[index].side === side || isMidPair(sets, index)) return entry
+      const flip = (set) => (set.side ? { ...set, side: set.side === 'droit' ? 'gauche' : 'droit' } : set)
+      return { ...entry, sets: sets.map((set, i) => (i < index ? set : flip(set))) }
+    }
+    const warmups = sets.filter(isWarmupSet)
+    const work = getWorkSets(sets)
+    const done = index - warmups.length
+    if (done < 0) return entry
+    const paired = Array.from({ length: work.length * 2 }, (_, i) => ({
+      ...(work[i < done ? i : done + Math.floor((i - done) / 2)] ?? work.at(-1)),
+      side: (i - done) % 2 === 0 ? side : other,
+    }))
+    return { ...entry, sets: [...warmups, ...paired] }
+  })
+  return { ...data, exercises, sessions }
+}
+
+// Deuxième côté d'une paire dont le premier est derrière nous.
+export function isMidPair(sets, index) {
+  return Boolean(sets[index]?.side) && getWorkSets(sets.slice(0, index)).filter((set) => set.side).length % 2 === 1
+}
+
 // Crée une nouvelle séance à partir d'un template, en pré-remplissant chaque
 // exercice avec les poids/reps de la dernière fois (moins de saisie =
 // mieux) ; à défaut (jamais fait), les séries/répétitions par défaut du
@@ -58,7 +127,12 @@ export function startSessionFromTemplate(sessions, template, exercises) {
       sets = useGoalReps ? fallbackSets.map((set) => ({ ...set, reps: goalReps })) : fallbackSets
     } else if (defaultSets && defaultsUpdatedAt && defaultsUpdatedAt > last.date) {
       sets = withLastWeights(fallbackSets, last.sets)
-    } else sets = last.sets
+    } else sets = applyHoldTarget(last.sets, exercise)
+    if (!last) sets = applyHoldTarget(sets, exercise)
+    // Côtés manquants ou de trop : exercice changé de format en route.
+    if (exercise?.unilateral || (sets.some((set) => set.side) && !sets.every((set) => set.side))) {
+      sets = fitSides(sets, 0, exercise?.unilateral)
+    }
 
     return {
       exerciseId,
@@ -227,7 +301,8 @@ export function setSetCount(sessions, sessionId, exerciseId, count, unilateral =
   return mapEntry(sessions, sessionId, exerciseId, (entry) => {
     const warmups = entry.sets.filter(isWarmupSet)
     const work = getWorkSets(entry.sets)
-    const targetLength = unilateral ? count * 2 : count
+    const single = unilateral ? work.filter((set) => !set.side).length : 0
+    const targetLength = unilateral ? Math.max(single, single + (count - single) * 2) : count
     if (targetLength === work.length) return entry
     if (targetLength < work.length) return { ...entry, sets: [...warmups, ...work.slice(0, targetLength)] }
 
@@ -254,8 +329,11 @@ export function setSetCount(sessions, sessionId, exerciseId, count, unilateral =
 // Nombre de séries affiché ("Nombre de séries") : séries de travail
 // seulement, comptées par paire pour un exercice unilatéral.
 export function getDisplayedSetCount(sets, unilateral = false) {
-  const count = getWorkSets(sets).length
-  return unilateral ? count / 2 : count
+  const work = getWorkSets(sets)
+  if (!unilateral) return work.length
+  // Séries sans côté dans un exercice passé en droite/gauche en route.
+  const single = work.filter((set) => !set.side).length
+  return single + (work.length - single) / 2
 }
 
 export function setEntryUnilateral(sessions, sessionId, exerciseId, unilateral) {

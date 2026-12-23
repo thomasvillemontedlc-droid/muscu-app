@@ -11,25 +11,32 @@ import {
   shiftDayKey,
   updateJournalDay,
 } from '../domain/journal.js'
+import { isProfileFilled } from '../domain/meals.js'
 import { isFeatureOn } from '../domain/testFeatures.js'
 import { BigButton } from '../components/BigButton.jsx'
 import { FormPicker } from '../components/FormPicker.jsx'
 import { MealFoods, MealText } from '../components/MealFoods.jsx'
 import { OtherSports } from '../components/OtherSports.jsx'
+import { ProfileCard } from '../components/ProfileCard.jsx'
 import { ProteinTarget } from '../components/ProteinTarget.jsx'
 import { TestFeature } from '../components/TestFeature.jsx'
 
 // Hauteur pleine des barres de la semaine.
 const FULL_BAR_MINUTES = 10 * 60
 
-// Journal quotidien : sommeil (heures de coucher et de réveil), autres sports
-// et repas, en texte libre ou aliment par aliment. Volontairement court, tout est optionnel et enregistré à la
+// Journal quotidien, en trois blocs : sommeil et forme, alimentation (texte
+// libre ou aliment par aliment), sport. Volontairement court, tout est optionnel et enregistré à la
 // saisie. Voir domain/journal.js.
 export function JournalPage() {
   const { data, setData } = useAppDataContext()
   const today = getDayKey()
   const [dayKey, setDayKey] = useState(today)
   const [notice, setNotice] = useState(null)
+  const coachOn = isFeatureOn(data, 'coach')
+  // Décidé à l'ouverture : la carte ne doit pas partir en bas pendant qu'on
+  // tape son poids. Elle descend sur « C'est bon », la croix, ou à la
+  // prochaine visite.
+  const [profileOnTop, setProfileOnTop] = useState(() => !isProfileFilled(data) && !data.settings?.profileSkipped)
   const entry = data.journal?.[dayKey] ?? {}
   const sleep = getSleepMinutes(entry)
   const week = getSleepWeek(data.journal, dayKey)
@@ -56,6 +63,12 @@ export function JournalPage() {
     }
   }
 
+  const profile = (
+    <TestFeature id="coach">
+      <ProfileCard data={data} setData={setData} onTop={profileOnTop} onDone={() => setProfileOnTop(false)} />
+    </TestFeature>
+  )
+
   return (
     <div className="page">
       <h1>Journal</h1>
@@ -74,6 +87,8 @@ export function JournalPage() {
           ›
         </button>
       </div>
+
+      {profileOnTop && profile}
 
       <section className="journal-card">
         <h2>Sommeil</h2>
@@ -116,23 +131,20 @@ export function JournalPage() {
             {week.count > 1 ? 's' : ''} (7 jours).
           </p>
         )}
+        <TestFeature id="coach">
+          <h3 className="journal-card__subtitle">Forme du jour</h3>
+          <FormPicker value={entry.form} onChange={(form) => update({ form })} />
+        </TestFeature>
       </section>
 
-      <TestFeature id="coach">
-        <section className="journal-card">
-          <h2>Forme du jour</h2>
-          <FormPicker value={entry.form} onChange={(form) => update({ form })} />
-        </section>
-      </TestFeature>
-
-      <OtherSports key={dayKey} data={data} setData={setData} dayKey={dayKey} />
-
       <section className="journal-card">
-        <h2>Repas</h2>
-        <MealText data={data} setData={setData} dayKey={dayKey} suggest={isFeatureOn(data, 'coach')} />
+        <h2>Alimentation</h2>
+        <TestFeature id="coach">
+          <ProteinTarget data={data} entry={entry} />
+        </TestFeature>
+        <MealText data={data} setData={setData} dayKey={dayKey} suggest={coachOn} />
         <TestFeature id="coach">
           <MealFoods key={dayKey} data={data} setData={setData} dayKey={dayKey} />
-          <ProteinTarget data={data} setData={setData} entry={entry} />
         </TestFeature>
         <p className="journal-card__label">Assez de protéines ?</p>
         <div className="journal-choices">
@@ -149,6 +161,10 @@ export function JournalPage() {
           ))}
         </div>
       </section>
+
+      <OtherSports key={dayKey} data={data} setData={setData} dayKey={dayKey} />
+
+      {!profileOnTop && profile}
 
       <BigButton variant="secondary" onClick={handleCopy}>
         Copier ma journée

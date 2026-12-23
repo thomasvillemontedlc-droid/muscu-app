@@ -5918,3 +5918,64 @@ circle.pulley-guide__body {
   font: inherit;
   font-weight: 700;
 }
+
+/* Journal en trois blocs, profil à part (JournalPage.jsx, ProfileCard.jsx). */
+.journal-card__subtitle {
+  margin: 18px 0 8px;
+  font-size: 1rem;
+}
+
+.journal-more {
+  margin-top: 12px;
+}
+
+.journal-more summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.profile-card {
+  position: relative;
+}
+
+.profile-card__skip {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+}
+
+.profile-card__done {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.profile-card__done:disabled {
+  opacity: 0.4;
+}
+
+.journal-more summary::after {
+  content: '▾';
+  margin-left: 8px;
+  color: var(--color-muted);
+}
+
+.journal-more[open] summary::after {
+  content: '▴';
+}
+
+.journal-card .protein-target {
+  margin: 0 0 12px;
+}
+
+.profile-card .profile-fields {
+  margin-top: 10px;
+}

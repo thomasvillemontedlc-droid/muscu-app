@@ -37,7 +37,7 @@ export function OtherSports({ data, setData, dayKey }) {
 
   return (
     <section className="journal-card">
-      <h2>Autres sports</h2>
+      <h2>Sport</h2>
       {activities.length > 0 && (
         <ul className="activity-list">
           {activities.map((a) => (
@@ -57,6 +57,8 @@ export function OtherSports({ data, setData, dayKey }) {
           ))}
         </ul>
       )}
+      <details className="journal-more">
+        <summary>+ Ajouter un sport (hors musculation)</summary>
       <form className="activity-form" onSubmit={handleSubmit}>
         <label className="activity-form__wide">
           <span>Sport</span>
@@ -88,6 +90,7 @@ export function OtherSports({ data, setData, dayKey }) {
           Ajouter
         </button>
       </form>
+      </details>
     </section>
   )
 }

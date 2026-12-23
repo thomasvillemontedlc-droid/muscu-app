@@ -155,3 +155,7 @@ export function getProteinTarget({ weight, height }, sessionsPerWeek) {
   const perKg = BASE_PER_KG + (MAX_PER_KG - BASE_PER_KG) * Math.min(1, sessionsPerWeek / FULL_SESSIONS)
   return { grams: Math.round((kg * perKg) / 5) * 5, min: Math.round(kg * BASE_PER_KG), perKg }
 }
+
+export function isProfileFilled(data) {
+  return Boolean(data.settings?.bodyWeightKg && data.settings?.heightCm)
+}

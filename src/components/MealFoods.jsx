@@ -208,7 +208,9 @@ export function MealFoods({ data, setData, dayKey }) {
         />
       )}
 
-      <p className="journal-card__label">Ou par famille (en vert : au menu du jour)</p>
+      <details className="journal-more">
+        <summary>Choisir par famille</summary>
+        <p className="journal-card__hint">En vert : au menu du jour.</p>
       <div className="food-chips">
         {FOODS.map((f) => (
           <button
@@ -248,6 +250,7 @@ export function MealFoods({ data, setData, dayKey }) {
         Protéines : table Ciqual 2025 de l&apos;Anses. Les portions (cuites) sont des estimations adaptées à ta taille et
         ton poids. Corrige-les : l&apos;app retient la tienne.
       </p>
+      </details>
     </>
   )
 }
